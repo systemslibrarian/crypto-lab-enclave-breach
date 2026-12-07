@@ -42,8 +42,25 @@ jobs:
           mkdir -p public
           printf '{"source_sha":"%s","repository":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" > public/deployment.json
 
+      - name: Reviewed shared runner pin policy
+        run: |
+          node --test tests/runner-pin.node.mjs
+          node scripts/check-runner-pin.mjs
+
       - name: Unit tests (Vitest, incl. spec KATs)
         run: npm test
+
+      - name: Student challenge scorer and game mutations
+        run: npm run test:student-mutations
+
+      - name: Preserve student challenge mutation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: student-challenge-mutations-${{ github.sha }}
+          path: test-results/student-challenge-mutations.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Build (typecheck gates the build)
         run: npm run build

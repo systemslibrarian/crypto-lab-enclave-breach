@@ -14,7 +14,8 @@
     "test:e2e:all": "playwright test",
     "test:maintenance": "node --test tests/maintenance-controls.node.mjs",
     "test:mutations": "node scripts/mutate.mjs",
-    "size-budget": "node scripts/size-budget.mjs"
+    "size-budget": "node scripts/size-budget.mjs",
+    "test:student-mutations": "node mutations/check-student-challenge.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -30,5 +31,8 @@
   },
   "overrides": {
     "playwright-core": "1.64.0"
+  },
+  "dependencies": {
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6"
   }
 }

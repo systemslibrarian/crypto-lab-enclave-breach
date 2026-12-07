@@ -117,3 +117,18 @@ Real SGX; cache attacks and transient execution (named, not built; a cache-line 
 *One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Attack Challenge
+
+An eighth tab lets students write the operating system's side of the attack in
+JavaScript, in the shared Crypto Lab student runner (`crypto-lab-hidden-bit`,
+pinned at a reviewed commit). The program picks two exponents, sees the page
+faults of one modelled run, and guesses which exponent was used.
+
+- **Full leaky trace:** one multiply-page test wins every game.
+- **Fault count only:** the same idea needs exponents of different schedule
+  lengths; 5 and 6 fall to a coin flip.
+- **Oblivious rewrite:** every program scores exactly 1/2.
+
+The game, the predictions and the checker's 10 tested mutations are in
+[docs/attack-challenge.md](docs/attack-challenge.md).

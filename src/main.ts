@@ -6,8 +6,9 @@ import { renderRecoverPanel } from './ui/recoverPanel';
 import { renderObliviousPanel } from './ui/obliviousPanel';
 import { renderLoginPanel } from './ui/loginPanel';
 import { renderScopePanel } from './ui/scopePanel';
+import { mountTraceChallenge } from './student-challenge';
 
-type PanelKey = 'intro' | 'program' | 'os' | 'recover' | 'oblivious' | 'login' | 'scope';
+type PanelKey = 'intro' | 'program' | 'os' | 'recover' | 'oblivious' | 'login' | 'scope' | 'challenge';
 
 const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   intro: renderIntroPanel,
@@ -17,6 +18,7 @@ const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   oblivious: renderObliviousPanel,
   login: renderLoginPanel,
   scope: renderScopePanel,
+  challenge: mountTraceChallenge,
 };
 const rendered = new Set<PanelKey>();
 
