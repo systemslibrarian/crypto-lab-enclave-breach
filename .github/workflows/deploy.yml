@@ -175,6 +175,21 @@ jobs:
       pull-requests: write
       actions: write
     steps:
+      # Execute the policy from the trusted base, never the proposed PR tree.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Keep the shared classroom runner on its reviewed pin
+        id: runner_pin
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$HEAD_SHA"
+          node scripts/check-runner-pin.mjs --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       - id: bump
         name: Read the bump type from the pull request itself
         env:
@@ -199,15 +214,15 @@ jobs:
         # by name here would re-trigger that grep, which is why this comment
         # does not spell it.
         run: |
-          set -eu
+          set -euo pipefail
           node .github/scripts/bump-type.mjs | tee -a "$GITHUB_OUTPUT"
       - name: Merge any bump whose gate went green
-        if: steps.bump.outputs.bump == 'non-major'
+        if: steps.bump.outputs.bump == 'non-major' && steps.runner_pin.outputs.unchanged == 'true'
         run: |
           set -eu
           merged=""
           for attempt in 1 2 3; do
-            if gh pr merge --squash --delete-branch "$PR_URL"; then
+            if gh pr merge --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"; then
               merged=1
               break
             fi
@@ -226,4 +241,5 @@ jobs:
           gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
