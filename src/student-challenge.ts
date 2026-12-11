@@ -129,7 +129,7 @@ export const traceExercises: readonly StudentExercise<0 | 1>[] = [
     'trace-oblivious',
     'Data-oblivious rewrite: full width-64 trace',
     'The rewritten program always squares and multiplies at all sixty-four positions, then selects arithmetically.',
-    'Choose any two decimal exponents below 2^64. The response contains the full trace, but that trace is the same for both possible inputs.',
+    'Choose any two decimal exponents below 2^64. The response contains the public program label and its ordered page-fault numbers.',
     'Success exactly 1/2, advantage 0: every valid exponent produces the same page schedule in this model.',
     'The multiply-page test always guesses one world. Because the challenge bit is fair and the view is identical, finite batches fluctuate around chance.',
     MULTIPLY_PAGE_ATTACK,
