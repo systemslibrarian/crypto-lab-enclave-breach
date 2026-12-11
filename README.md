@@ -10,6 +10,8 @@ Xu, Cui and Peinado ("Controlled-Channel Attacks: Deterministic Side Channels fo
 
 This lab models that setting. An enclave program computes **modular exponentiation with a secret exponent** by left-to-right square-and-multiply, with `square()` and `multiply()` on different code pages. The **OS module** receives only the fault page numbers and public metadata (which program is running, and its width if it has one). The **attack module** rebuilds the exponent from that alone. A **data-oblivious rewrite** — fixed width 64, always square, always multiply, select the result by arithmetic mask — leaves the same 128-step trace for every exponent. A second exhibit re-expresses the paper's own login-counting example (§III-A, Figure 2).
 
+The **Challenge** asks students to write that operating-system distinguisher in Python, measure the full trace and fault-count channels, and compare both with the width-64 oblivious control. The browser executes Python in a dedicated worker; the downloadable kit mirrors the same game locally.
+
 What is real: BigInt modular exponentiation, checked against a reference by a different algorithm, and every trace on the page. What is modelled: the enclave, its pages and the OS — **this is not Intel SGX**. **Not production software — a teaching demo.**
 
 ### Exact model
@@ -28,6 +30,8 @@ What is real: BigInt modular exponentiation, checked against a reference by a di
 5. **Oblivious rewrite** — 128 identical steps for every exponent; recovery returns "no information".
 6. **Xu et al.'s own example** — counting logins by gender from data-page faults, with the counters on separate pages or on one.
 7. **Scope & sources.**
+8. **Challenge** — write `def adversary(oracle) -> int:` in Python and measure full-trace, count-only and oblivious games.
+9. **Further reading** — the four saved-library sources behind the exhibits, with verified identifiers and per-exhibit reading notes.
 
 ## When to Use It
 
@@ -49,7 +53,7 @@ A trusted enclave hides memory contents from the operating system, but not which
 ## Real-World Usage
 
 - Xu, Cui and Peinado (IEEE S&P 2015) demonstrated controlled-channel attacks on FreeType, Hunspell and libjpeg running under shielding systems (§IV), and note that Intel SGX already withholds the low 12 bits of fault addresses from the OS.
-- T-SGX (Shih, Lee, Kim, Peinado, NDSS 2017) runs enclave code inside Intel TSX transactions, whose aborts do not tell the OS that a page fault occurred.
+- T-SGX (Shih, Lee, Kim, Peinado, NDSS 2017) runs protected code inside Intel TSX transactions so a synchronous page fault aborts the transaction before the operating system receives its faulting address; the paper's stronger analysis retains explicit access and detection assumptions.
 - ZeroTrace (Sasy, Gorbunov, Fletcher, NDSS 2018) builds oblivious memory primitives on Intel SGX.
 
 ## How to Run Locally
@@ -59,6 +63,7 @@ npm ci
 npm run dev          # http://localhost:5173/crypto-lab-enclave-breach/
 npm test             # unit tests and KATs (Vitest)
 npm run test:e2e:all # accessibility gate + claims suite (Playwright, builds first)
+npm run test:python  # native Python kit and shared fixtures
 npm run test:mutations
 ```
 
@@ -70,17 +75,18 @@ npm run test:mutations
 
 ## Build & Verify
 
-- **Unit tests (Vitest): 17 tests**, including:
+- **Unit tests (Vitest): 32 tests in 4 files**, including:
   - A. Trace KAT: exponent 0b10110101 → `SSMSMSSMSSM`, also derived in the test from the brief's rule; the full page sequence for 0b101.
   - B. 500 random 64-bit exponents: every bit rebuilt from the trace, and every result equal to a right-to-left reference.
   - C. The oblivious rewrite (w = 64): identical traces across 500 seeded exponents and 0, 1 and 2^64 − 1; 128 steps; results correct; recovery returns "no information".
   - E. Fail-closed: exponent 0 (empty trace, nothing to recover; the oblivious run still 128 steps), a truncated trace (unknown tail), an exponent wider than 64 bits refused, the OS's direct read of every enclave page refused.
   - Invariant 1: the observation has exactly `program`, `width` and `faults`, and no exponent, result or branch label anywhere in it.
   - Xu et al.'s Figure 2: separate counter pages reveal both counts; a shared page reveals only the total.
-- **Claims suite (Playwright): 9 tests** — the trace KAT on the page, a 64-bit exponent rebuilt, the result recomputed with BigInt in the test, the negative claim in its fixture (§4.1d), truncation, exponent 0, the oblivious rewrite, a refused wide exponent, and the login counter.
+- **Native Python kit: 5 tests** — the independent trace model, shared browser/Python fixtures, exact positive programs, chance controls, freshness, one-call limits, range/type checks and sticky failures.
+- **Claims suite (Playwright): 23 tests** — the 9 original trace/recovery/login claims; the initially visible four-paper reading section; real Python execution and prediction checks; standard identity/order/deep links; result retirement and fresh reruns; timeout recovery; runtime-load, exception, wrong-type and oversize-share failures; source-only share import; and four Challenge accessibility states across both palettes and widths.
 - **Maintenance controls: 12 tests** on the workflow, pinning and provenance, run before every build.
-- **Mutation ledger: 11 of 11 killed** — the brief's four (multiply on square's page; the oblivious step branching on the bit; the observer given the exponent; recovery reading right-to-left), the two §4.1d bites, a truncated trace decoded as complete, exponent 0 mishandled, the width check loosened, page-granular counting made byte-granular, and the accessibility gate. Run by `scripts/mutate.mjs`; its record is `mutations/observed.json`.
-- **Accessibility gate:** axe-core WCAG 2.1 A/AA plus arithmetic contrast, non-text contrast, reflow at 380px, scroll-region and focus oracles over every driven state at desktop and phone width. Zero violations.
+- **Mutation ledgers: 21 of 21 killed.** The original 11 cover the brief's four, both §4.1d bites, truncation, exponent 0, width, page granularity and accessibility. Ten Challenge mutations cover scoring, world selection, randomness, the oblivious and count adapters, the exponent limit, one-call/sticky/pending rules and world-independent errors. Every Challenge mutation changes the production entry hash, fails its named owning assertion, and restores the original hash. Evidence is in `mutations/observed.json` and `docs/evidence/student-challenge-mutations.json`.
+- **Accessibility gate: 4 full-drive tests**, plus the Challenge state tests — axe-core WCAG 2.1 A/AA, arithmetic and non-text contrast, reflow at 380px, scroll-region and focus oracles over every driven state in dark and light audit palettes. Zero violations.
 
 ## Claim-to-evidence table
 
@@ -105,12 +111,12 @@ Every run is a few hundred BigInt operations; everything runs on the main thread
 
 Real SGX; cache attacks and transient execution (named, not built; a cache-line model is an extension point); constant-time code; attestation (see Attestation Gate); T-SGX and ZeroTrace (described, not modelled).
 
-## Sources
+## Primary Sources
 
-- Y. Xu, W. Cui, M. Peinado, "Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems", IEEE S&P 2015 — https://doi.org/10.1109/SP.2015.45
-- V. Costan, S. Devadas, "Intel SGX Explained", IACR ePrint 2016/086 — https://eprint.iacr.org/2016/086
-- M.-W. Shih, S. Lee, T. Kim, M. Peinado, "T-SGX: Eradicating Controlled-Channel Attacks Against Enclave Programs", NDSS 2017 — https://doi.org/10.14722/ndss.2017.23193
-- S. Sasy, S. Gorbunov, C. W. Fletcher, "ZeroTrace: Oblivious Memory Primitives from Intel SGX", NDSS 2018 — https://doi.org/10.14722/ndss.2018.23239
+- **What an enclave hides, the enclave program, the OS view, recovery, oblivious rewrite, Xu et al.'s example, Challenge.** Yuanzhong Xu, Weidong Cui and Marcus Peinado, “Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems,” 2015 IEEE Symposium on Security and Privacy, 2015, pp. 640–656. [doi:10.1109/sp.2015.45](https://doi.org/10.1109/sp.2015.45) — Catalog `CL18476`; Crossref checked 2026-12-11.
+- **What an enclave hides, the OS view, scope and sources.** Victor Costan and Srinivas Devadas, “Intel SGX Explained,” Cryptology ePrint Archive, Report 2016/086, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/086) — Catalog `EP2016-0086`; stable ePrint identifier checked 2026-12-11.
+- **Scope and sources.** Ming-Wei Shih, Sangho Lee, Taesoo Kim and Marcus Peinado, “T-SGX: Eradicating Controlled-Channel Attacks Against Enclave Programs,” Proceedings 2017 Network and Distributed System Security Symposium, 2017. [doi:10.14722/ndss.2017.23193](https://doi.org/10.14722/ndss.2017.23193) — Catalog `CL14013`; Crossref checked 2026-12-11.
+- **Oblivious rewrite, scope and sources, Challenge.** Sajin Sasy, Sergey Gorbunov and Christopher W. Fletcher, “ZeroTrace : Oblivious Memory Primitives from Intel SGX,” Proceedings 2018 Network and Distributed System Security Symposium, 2018. [doi:10.14722/ndss.2018.23239](https://doi.org/10.14722/ndss.2018.23239) — Catalog `CL4518`; Crossref checked 2026-12-11.
 
 ---
 
@@ -118,17 +124,19 @@ Real SGX; cache attacks and transient execution (named, not built; a cache-line 
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
 
-## Attack Challenge
+## Challenge and Python kit
 
-An eighth tab lets students write the operating system's side of the attack in
-JavaScript, in the shared Crypto Lab student runner (`crypto-lab-hidden-bit`,
-pinned at a reviewed commit). The program picks two exponents, sees the page
-faults of one modelled run, and guesses which exponent was used.
+The final tab uses the shared immutable Challenge component and self-hosted
+Pyodide. Students choose two exponents, receive only the modelled operating
+system's full fault trace or fault count, and return a Python integer guess.
 
-- **Full leaky trace:** one multiply-page test wins every game.
-- **Fault count only:** the same idea needs exponents of different schedule
-  lengths; 5 and 6 fall to a coin flip.
-- **Oblivious rewrite:** every program scores exactly 1/2.
+- **Full leaky trace:** the multiply-page test wins every game.
+- **Fault count only:** exponents 2 and 3 have counts 5 and 7, while 5 and 6
+  both have count 9 and leave a count-only program at chance.
+- **Oblivious rewrite:** every valid exponent has the same page schedule, so
+  every program has exact success 1/2 in the fair-bit game.
 
-The game, the predictions and the checker's 10 tested mutations are in
+Download `enclave-breach-python-kit.zip` from the panel for `oracle.py`,
+`run_game.py`, starters, worked solutions, shared fixtures and native tests.
+The contract, derivations and reading list are in
 [docs/attack-challenge.md](docs/attack-challenge.md).

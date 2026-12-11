@@ -21,11 +21,12 @@ import {
  * revealed from script, and `violations` is not the whole oracle.
  */
 
-for (const theme of ['dark'] as const) {
+for (const theme of ['dark', 'light'] as const) {
   test(`no WCAG A/AA violations in ${theme} theme`, async ({ page }) => {
     test.setTimeout(1_800_000);
     const errors = watchPageErrors(page);
-    await boot(page, theme);
+    await boot(page, 'dark');
+    if (theme === 'light') await page.locator('html').evaluate((node) => node.setAttribute('data-theme', 'light'));
     await driveAllStates(page, theme);
     expect(errors, errors.join('\n')).toEqual([]);
     expectBaselineNotStale();
@@ -36,7 +37,8 @@ for (const theme of ['dark'] as const) {
     test.setTimeout(1_800_000);
     const errors = watchPageErrors(page);
     await page.setViewportSize(NARROW);
-    await boot(page, theme);
+    await boot(page, 'dark');
+    if (theme === 'light') await page.locator('html').evaluate((node) => node.setAttribute('data-theme', 'light'));
     await driveAllStates(page, `${theme} @380px`);
     expect(errors, errors.join('\n')).toEqual([]);
     expectBaselineNotStale();

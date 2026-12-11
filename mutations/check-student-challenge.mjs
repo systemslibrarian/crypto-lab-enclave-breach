@@ -1,5 +1,5 @@
 /**
- * Student Attack Challenge: every mutation below breaks the CHALLENGER or the
+ * Student Challenge: every mutation below breaks the CHALLENGER or the
  * CHECKER (never the display), and each must be caught by a named owning
  * assertion in an executed test. Syntax, import and unrelated runtime failures
  * do not count. Adapted from crypto-lab-nonce-collision's runner of the same
@@ -7,7 +7,7 @@
  *
  * Writes test-results/student-challenge-mutations.json as evidence.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -19,6 +19,12 @@ const temporary = mkdtempSync(join(tmpdir(), 'enclave-breach-challenge-mutations
 const CHALLENGE = "src/attack/trace-challenge.ts";
 const TESTS = ["src/attack/trace-challenge.test.ts"];
 const digest = (text) => createHash('sha256').update(text).digest('hex');
+const productionBundle = () => {
+  const entries = readdirSync(join(temporary, 'dist/assets')).filter((name) => /^index-[^.]+\.js$/.test(name));
+  if (entries.length !== 1) throw new Error(`Expected one index-<hash>.js production entry, found ${entries.join(', ') || 'none'}.`);
+  const file = entries[0];
+  return { file, sha256: digest(readFileSync(join(temporary, 'dist/assets', file))) };
+};
 const originals = Object.fromEntries([CHALLENGE].map((file) => [file, readFileSync(join(root, file), 'utf8')]));
 const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')).packages['node_modules/crypto-lab-hidden-bit'];
 
@@ -54,6 +60,7 @@ const evidence = {
   recordedAt: new Date().toISOString(),
   baselinePassed: 0,
   baselineBuildPassed: false,
+  baselineBundle: null,
   validationCommand: 'npm run build',
   sources: Object.fromEntries(Object.entries(originals).map(([file, text]) => [file, digest(text)])),
   testsSha256: Object.fromEntries(TESTS.map((file) => [file, digest(readFileSync(join(root, file), 'utf8'))])),
@@ -61,6 +68,7 @@ const evidence = {
   sharedRunner: { resolved: lockedRunner.resolved, integrity: lockedRunner.integrity },
   mutations: [],
   restoredPassed: 0,
+  restoredBundle: null,
   restored: false,
   allKilled: false,
 };
@@ -94,6 +102,7 @@ try {
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
   requireBuild('Baseline');
   evidence.baselineBuildPassed = true;
+  evidence.baselineBundle = productionBundle();
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
   evidence.baselinePassed = baseline.report.numPassedTests;
@@ -106,6 +115,8 @@ try {
       writeFileSync(join(temporary, file), current.replace(before, after));
     }
     requireBuild(`Mutation ${name}`);
+    const mutatedBundle = productionBundle();
+    if (mutatedBundle.sha256 === evidence.baselineBundle.sha256) throw new Error(`SURVIVED BUILD HASH: ${name}`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find((test) => test.name.endsWith(owners[name]));
@@ -119,6 +130,8 @@ try {
       otherFailures: result.failedAssertions.filter((t) => t !== owner).map((t) => t.name),
       typecheckPassed: true,
       buildPassed: true,
+      productionBundle: mutatedBundle,
+      productionBundleChanged: true,
       mutatedSha256: Object.fromEntries(edits.map(([file]) => [file, digest(readFileSync(join(temporary, file), 'utf8'))])),
       killed: true,
     });
@@ -126,16 +139,21 @@ try {
   }
   restoreAll();
   requireBuild('Restoration');
+  evidence.restoredBundle = productionBundle();
   const restored = runTests();
   evidence.restoredPassed = restored.report.numPassedTests;
   evidence.restored = restored.code === 0 && evidence.restoredPassed === evidence.baselinePassed
+    && evidence.restoredBundle.sha256 === evidence.baselineBundle.sha256
     && Object.entries(originals).every(([file, text]) => digest(readFileSync(join(temporary, file), 'utf8')) === digest(text)
       && digest(readFileSync(join(root, file), 'utf8')) === digest(text));
   if (!evidence.restored) throw new Error('The restored tests or original source integrity check failed.');
   evidence.allKilled = evidence.mutations.length === mutations.length;
   console.log(`All ${mutations.length} challenger and checker mutations were detected by executed tests; restored source passes ${evidence.restoredPassed} tests.`);
 } finally {
+  const serializedEvidence = JSON.stringify(evidence, null, 2) + '\n';
   mkdirSync(join(root, 'test-results'), { recursive: true });
-  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), JSON.stringify(evidence, null, 2) + '\n');
+  mkdirSync(join(root, 'docs/evidence'), { recursive: true });
+  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), serializedEvidence);
+  writeFileSync(join(root, 'docs/evidence/student-challenge-mutations.json'), serializedEvidence);
   rmSync(temporary, { recursive: true, force: true });
 }

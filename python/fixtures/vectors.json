@@ -1,0 +1,32 @@
+[
+  {
+    "name": "leaky exponent two",
+    "mode": "trace-leaky",
+    "exponent": "2",
+    "view": { "program": "leaky", "faults": [1039, 1280, 1040, 1041, 1039] }
+  },
+  {
+    "name": "leaky exponent three",
+    "mode": "trace-leaky",
+    "exponent": "3",
+    "view": { "program": "leaky", "faults": [1039, 1280, 1040, 1041, 1040, 1042, 1039] }
+  },
+  {
+    "name": "same-cost exponent five",
+    "mode": "count-leaky",
+    "exponent": "5",
+    "view": { "program": "leaky", "faultCount": 9 }
+  },
+  {
+    "name": "same-cost exponent six",
+    "mode": "count-leaky",
+    "exponent": "6",
+    "view": { "program": "leaky", "faultCount": 9 }
+  },
+  {
+    "name": "maximum 64-bit exponent",
+    "mode": "count-leaky",
+    "exponent": "18446744073709551615",
+    "view": { "program": "leaky", "faultCount": 255 }
+  }
+]

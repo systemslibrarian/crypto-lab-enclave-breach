@@ -6,7 +6,7 @@ import { renderRecoverPanel } from './ui/recoverPanel';
 import { renderObliviousPanel } from './ui/obliviousPanel';
 import { renderLoginPanel } from './ui/loginPanel';
 import { renderScopePanel } from './ui/scopePanel';
-import { mountTraceChallenge } from './student-challenge';
+import { readingSectionMarkup } from './reading';
 
 type PanelKey = 'intro' | 'program' | 'os' | 'recover' | 'oblivious' | 'login' | 'scope' | 'challenge';
 
@@ -18,12 +18,14 @@ const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   oblivious: renderObliviousPanel,
   login: renderLoginPanel,
   scope: renderScopePanel,
-  challenge: mountTraceChallenge,
+  challenge: (root) => {
+    void import('./student-challenge').then(({ mountTraceChallenge }) => mountTraceChallenge(root));
+  },
 };
 const rendered = new Set<PanelKey>();
 
 function panelEl(key: PanelKey): HTMLElement {
-  return document.getElementById(`panel-${key}`) as HTMLElement;
+  return document.getElementById(key === 'challenge' ? 'challenge' : `panel-${key}`) as HTMLElement;
 }
 
 function ensureRendered(key: PanelKey): void {
@@ -66,3 +68,21 @@ function wireTabs(): void {
 
 wireTabs();
 selectTab('intro');
+
+const reading = document.getElementById('lecture-reading');
+if (!reading) throw new Error('Missing Further reading section.');
+const readingDocument = new DOMParser().parseFromString(`<body>${readingSectionMarkup()}</body>`, 'text/html');
+reading.replaceChildren(...Array.from(readingDocument.body.childNodes));
+
+const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
+function activateChallengeHash(): void {
+  const sharedProgram = location.hash.startsWith('#share=');
+  if (!sharedProgram && !challengeHashes.has(location.hash)) return;
+  if (!sharedProgram && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
+  selectTab('challenge');
+  requestAnimationFrame(() => panelEl('challenge').scrollIntoView({ block: 'start' }));
+}
+
+document.querySelector<HTMLAnchorElement>('.challenge-callout a')?.addEventListener('click', () => selectTab('challenge'));
+activateChallengeHash();
+window.addEventListener('hashchange', activateChallengeHash);

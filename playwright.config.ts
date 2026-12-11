@@ -28,7 +28,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'a11y', testMatch: /a11y\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark', launchOptions: { executablePath } } },
-    { name: 'claims', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Chrome'], launchOptions: { executablePath } } },
+    { name: 'claims', testMatch: /(claims|reading)\.spec\.ts/, use: { ...devices['Desktop Chrome'], launchOptions: { executablePath } } },
   ],
   webServer: {
     // Build before serving: `vite preview` only serves whatever is already in

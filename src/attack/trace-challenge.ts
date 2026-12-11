@@ -1,5 +1,5 @@
 /**
- * Side-channel distinguishing game for the student Attack Challenge.
+ * Side-channel distinguishing game for the student Challenge.
  *
  * The program picks two exponents e0 and e1. The challenger draws a fair bit b,
  * runs the modelled enclave on e_b with a fresh random base and modulus, and

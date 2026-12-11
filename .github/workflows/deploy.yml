@@ -50,6 +50,12 @@ jobs:
       - name: Unit tests (Vitest, incl. spec KATs)
         run: npm test
 
+      - name: Native Python Challenge kit
+        run: npm run test:python
+
+      - name: Publish request controls
+        run: npm run test:publish-request
+
       - name: Student challenge scorer and game mutations
         run: npm run test:student-mutations
 

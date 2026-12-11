@@ -4,6 +4,7 @@
  * every 1 bit) and from the lab's own recovery attack, not from the challenger.
  */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { createTraceChallenge, osView, type TraceMode, type TracePlatform } from './trace-challenge';
 import { recover } from './recover';
 import { seededBytes } from '../testing/seeded';
@@ -27,6 +28,18 @@ async function rate(mode: TraceMode, source: string, games: number, seed: number
 }
 
 describe('side-channel game mechanics', () => {
+  it('reproduces the shared browser/Python OS-view fixtures', () => {
+    const fixtures = JSON.parse(readFileSync('python/fixtures/vectors.json', 'utf8')) as {
+      name: string;
+      mode: TraceMode;
+      exponent: string;
+      view: unknown;
+    }[];
+    for (const fixture of fixtures) {
+      expect(osView(fixture.mode, BigInt(fixture.exponent), 7n, 101n), fixture.name).toEqual(fixture.view);
+    }
+  });
+
   it('returns the OS view of e_b for the bit drawn from one random byte', async () => {
     for (const [bitByte, bit] of [[0x20, 0], [0x21, 1]] as const) {
       const game = await createTraceChallenge('trace-leaky', scripted(bitByte));

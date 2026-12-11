@@ -1,55 +1,59 @@
-# Attack Challenge: which exponent did the enclave use?
+# Challenge: which exponent did the enclave use?
 
-Worksheet for instructors and students. The challenge is the **Attack Challenge**
-tab of the live page. It runs in the shared Crypto Lab student runner
-(`crypto-lab-hidden-bit`), pinned at a reviewed commit.
+This worksheet accompanies the live **Challenge** tab. Students write Python
+against the same modelled page-fault oracle used by the exhibits and the
+downloadable home-practice kit.
 
-## The game
+## Game contract
 
-This is the indistinguishability game, with a side-channel trace where a
-ciphertext would usually be.
+1. A trial samples a fair bit `b`, a fresh odd 64-bit modulus and a fresh base.
+2. `def adversary(oracle) -> int:` calls `oracle.run({"e0": str, "e1": str})`
+   at most once. Both strings must be canonical decimal exponents below 2^64.
+3. The challenger runs the selected exponent. It returns a dictionary with the
+   public program label and either the full ordered fault list or its count.
+4. The adversary returns exactly the Python integer `0` or `1`. Success means
+   that value equals `b`. Boolean values, malformed calls, a second call,
+   exceptions and timeouts fail closed without being scored as guesses.
 
-1. Your program picks two exponents, e0 and e1, below 2^64.
-2. The challenger draws a fair bit b. The modelled enclave computes
-   base^(e_b) mod n, with a fresh random 64-bit odd modulus and base.
-3. Your program receives only what the untrusted OS observes, and guesses b.
+The full-trace and count games use the lab’s existing leaky
+square-and-multiply schedule. The oblivious game always squares and multiplies
+at all 64 positions. No arithmetic result, exponent, hidden bit, base, modulus
+or random state is returned or written into a share link.
 
-The model is this lab's own (Xu, Cui and Peinado, IEEE S&P 2015, as modelled
-here). **It is not Intel SGX.**
+Success rate is correct guesses divided by completed independent trials. The
+chance baseline is 1/2. The displayed distinguishing advantage is `2p - 1`,
+including negative finite-sample estimates. The 95% interval is Wilson’s
+success interval transformed by the same formula.
 
-| Exercise | What the OS sees |
-|---|---|
-| Leaky trace | every page-fault page number of square-and-multiply |
-| Fault count | only the number of faults |
-| Oblivious trace | every page number of the width-64 data-oblivious rewrite |
+## Predictions derived before implementation
 
-## Predictions, worked out before the code
+| Program | View | Predicted success | Predicted advantage |
+|---|---|---:|---:|
+| choose 2 and 3; answer 1 exactly when page 0x412 appears | full leaky trace | 1 | 1 |
+| choose 2 and 3; answer 1 when the count exceeds 5 | fault count | 1 | 1 |
+| choose 5 and 6; use only the count | fault count | 1/2 | 0 |
+| any program | width-64 oblivious trace | 1/2 | 0 |
 
-All follow from the published schedule: after the leading 1, every bit costs a
-square, and every 1 bit also costs a multiply.
+After the leading one, exponent 2 has one square and no multiply, while 3 has
+one of each. Their model fault counts are therefore 5 and 7. Exponents 5 and 6
+both have three bits and two one-bits, so both counts are 9 even though their
+ordered operation traces differ. The oblivious schedule is identical for every
+valid exponent, leaving the fair hidden bit independent of the response.
 
-| Program | Exercise | Predicted success |
-|---|---|---|
-| e0 = 2, e1 = 3; answer 1 if page 0x412 (multiply) appears | Leaky trace | exactly 1 |
-| e0 = 2, e1 = 3; answer 1 if more than 5 faults | Fault count | exactly 1 (5 vs 7 faults) |
-| e0 = 5 (101), e1 = 6 (110), fault count | Fault count | exactly 1/2 (both 9 faults) |
-| any program | Oblivious trace | exactly 1/2 (one 128-step schedule for every e < 2^64) |
+## Negative controls and interpretation
 
-## How the checker is tested
+- Load the same-length, same-weight extension in the count exercise. A finite
+  batch fluctuates around chance; it need not contain exactly half wins.
+- Run the multiply-page program against the oblivious trace. It always guesses
+  one world and therefore wins exactly when the fair bit selected that world.
+- An invalid exponent, second query, wrong return type, Python exception or
+  timeout aborts the run and is never counted as an ordinary wrong guess.
+- These results concern this page-fault model. They do not establish constant-
+  time JavaScript, a real SGX exploit or a general enclave guarantee.
 
-`src/attack/trace-challenge.test.ts` checks the following:
+## Further reading
 
-- **The returned trace.** Feeding it to the lab's own `recover()` gives back e_b,
-  and the bit is drawn from one random byte.
-- **The count channel.** It returns nothing but the count.
-- **The oblivious trace.** It is identical across exponents from 0 to 2^64 − 1.
-- **The rules.** Exponents of 2^64 and above are refused. There is one run per game.
-  Errors are fatal, and no answer is scored while a run is outstanding.
-- **Both worlds.** They return identical representations and identical exact error
-  strings.
-- **The worked programs.** They meet the predictions on seeded games.
-
-`npm run test:student-mutations` applies 10 mutations to the challenger. Each
-breaks the success check, not the display, and each must be caught by its named
-owning assertion. The evidence is in
-`docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+- **What an enclave hides, the enclave program, the OS view, recovery, oblivious rewrite, Xu et al.’s example, Challenge.** Yuanzhong Xu, Weidong Cui and Marcus Peinado, “Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems,” 2015 IEEE Symposium on Security and Privacy, 2015, pp. 640–656. [doi:10.1109/sp.2015.45](https://doi.org/10.1109/sp.2015.45)
+- **What an enclave hides, the OS view, scope and sources.** Victor Costan and Srinivas Devadas, “Intel SGX Explained,” Cryptology ePrint Archive, Report 2016/086, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/086)
+- **Scope and sources.** Ming-Wei Shih, Sangho Lee, Taesoo Kim and Marcus Peinado, “T-SGX: Eradicating Controlled-Channel Attacks Against Enclave Programs,” Proceedings 2017 Network and Distributed System Security Symposium, 2017. [doi:10.14722/ndss.2017.23193](https://doi.org/10.14722/ndss.2017.23193)
+- **Oblivious rewrite, scope and sources, Challenge.** Sajin Sasy, Sergey Gorbunov and Christopher W. Fletcher, “ZeroTrace : Oblivious Memory Primitives from Intel SGX,” Proceedings 2018 Network and Distributed System Security Symposium, 2018. [doi:10.14722/ndss.2018.23239](https://doi.org/10.14722/ndss.2018.23239)

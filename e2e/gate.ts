@@ -232,7 +232,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(8); // seven exhibits + the Attack Challenge
+  await expect(page.locator('.tab-btn')).toHaveCount(8); // seven exhibits + the Challenge
 
   await expect(page.locator('a.cl-skip-link')).toHaveAttribute('href', '#app');
   await expect(page.locator('#app')).toHaveCount(1);
@@ -716,6 +716,20 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // ── Scope & sources ─────────────────────────────────────────────────────
   await openTab(page, /Scope & sources/, '#panel-scope');
   await scanAt('Scope: non-goals and sources');
+
+  // ── Student Python Challenge ────────────────────────────────────────────
+  await openTab(page, /^Challenge$/, '#challenge');
+  await expect(page.locator('#student-code')).toHaveValue(/def adversary\(oracle\) -> int:/);
+  await scanAt('Challenge: Python editor ready');
+  await page.locator('#student-worked > summary').click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+  await scanAt('Challenge: one committed Python result');
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    oracle.run(None)\n    return 0\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('Challenge: oracle error named');
 
   // ── Hover, which persists after a click ─────────────────────────────────
   await openTab(page, /Xu et al/, '#panel-login');
