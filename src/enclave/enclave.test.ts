@@ -69,12 +69,36 @@ describe('C. The oblivious rewrite (w = 64)', () => {
 });
 
 describe('E. Fail-closed edge cases', () => {
-  it('exponent 0: the leaky trace is empty and the page says there is nothing to recover; the oblivious run still has 128 steps', () => {
+  it('exponent 0: the leaky trace is empty of squares and multiplies, recovery still reads 0 from the missing loop page; the oblivious run still has 128 steps', () => {
     const leaky = runEnclave('leaky', BASE, 0n, MOD);
     expect(leaky.result).toBe(1n);
     expect(tokens(leaky.observation)).toEqual([]);
-    expect(recover(leaky.observation).kind).toBe('empty');
+    expect(leaky.observation.faults).not.toContain(LAYOUT.loop);
+    const r = recover(leaky.observation);
+    expect(r.kind).toBe('recovered');
+    expect(r.kind === 'recovered' && r.exponent).toBe(0n);
     expect(tokens(runEnclave('oblivious', BASE, 0n, MOD).observation)).toHaveLength(128);
+  });
+  it('exponent 1: no square or multiply either, but the loop page separates it from exponent 0', () => {
+    const zero = runEnclave('leaky', BASE, 0n, MOD).observation;
+    const one = runEnclave('leaky', BASE, 1n, MOD).observation;
+    expect(tokens(one)).toEqual([]);
+    expect(one.faults).toContain(LAYOUT.loop);
+    expect(one.faults).not.toEqual(zero.faults);
+    const r = recover(one);
+    expect(r.kind === 'recovered' && r.exponent).toBe(1n);
+  });
+  it('a trace cut before the loop page: zero known bits, never a guessed leading 1', () => {
+    for (const e of [0n, 1n, 0b10110101n]) {
+      const full = runEnclave('leaky', BASE, e, MOD).observation;
+      for (const keep of [0, 1, 2]) {
+        const obs = truncate(full, full.faults.length - keep);
+        expect(obs.faults).not.toContain(LAYOUT.loop);
+        const r = recover(obs);
+        expect(r.kind).toBe('partial');
+        expect(r.kind === 'partial' && r.bits).toBe('');
+      }
+    }
   });
   it('a truncated trace: the certain leading bits, and the tail reported as unknown', () => {
     const e = 0b1011010111n;

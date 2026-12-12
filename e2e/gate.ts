@@ -693,8 +693,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#prog-exp').fill('0');
   await page.locator('#prog-run').click();
   await openTab(page, /Recover the exponent/, '#panel-recover');
-  await expect(page.locator('#rec-out .verdict-pass')).toHaveCount(1);
-  await scanAt('Recover: exponent 0, nothing to recover');
+  await expect(page.locator('[data-claim="rec-note"]')).toBeVisible();
+  await scanAt('Recover: exponent 0, read from the missing loop page');
   await openTab(page, /The enclave program/, '#panel-program');
   await page.locator('#prog-exp').fill('10000000000000000');
   await page.locator('#prog-run').click();

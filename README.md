@@ -79,7 +79,7 @@ npm run test:mutations
   - A. Trace KAT: exponent 0b10110101 → `SSMSMSSMSSM`, also derived in the test from the brief's rule; the full page sequence for 0b101.
   - B. 500 random 64-bit exponents: every bit rebuilt from the trace, and every result equal to a right-to-left reference.
   - C. The oblivious rewrite (w = 64): identical traces across 500 seeded exponents and 0, 1 and 2^64 − 1; 128 steps; results correct; recovery returns "no information".
-  - E. Fail-closed: exponent 0 (empty trace, nothing to recover; the oblivious run still 128 steps), a truncated trace (unknown tail), an exponent wider than 64 bits refused, the OS's direct read of every enclave page refused.
+  - E. Fail-closed: exponents 0 and 1 (no square or multiply; the loop page tells them apart; the oblivious run still 128 steps), a truncated trace (unknown tail; zero known bits if cut before the loop page), an exponent wider than 64 bits refused, the OS's direct read of every enclave page refused.
   - Invariant 1: the observation has exactly `program`, `width` and `faults`, and no exponent, result or branch label anywhere in it.
   - Xu et al.'s Figure 2: separate counter pages reveal both counts; a shared page reveals only the total.
 - **Native Python kit: 5 tests** — the independent trace model, shared browser/Python fixtures, exact positive programs, chance controls, freshness, one-call limits, range/type checks and sticky failures.

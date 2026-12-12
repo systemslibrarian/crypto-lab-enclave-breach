@@ -24,13 +24,9 @@ export function renderRecoverPanel(root: HTMLElement): void {
     const rec = recover(obs);
     const truth = r.exponent.toString(2);
     clear(out);
-    if (rec.kind === 'empty') {
-      out.append(verdict('pass', rec.note), h('p', { class: 'help' }, `(The exponent was ${truth}.)`));
-      return;
-    }
     if (rec.kind === 'partial') {
       out.append(
-        h('p', {}, 'Recovered from the trace: ', h('code', { 'data-claim': 'rec-bits' }, `${rec.bits}…`)),
+        h('p', {}, 'Recovered from the trace: ', h('code', { 'data-claim': 'rec-bits' }, rec.bits === '' ? '(none)' : `${rec.bits}…`)),
         h('p', {}, 'The true exponent, for grading: ', h('code', { 'data-claim': 'rec-truth' }, truth)),
         verdict('alarm', rec.note),
       );
@@ -61,8 +57,9 @@ export function renderRecoverPanel(root: HTMLElement): void {
           { class: 'check-list' },
           checkRow(isolationHolds(), 'Memory isolation: the OS\'s direct read of the enclave\'s data page was refused', 'fx-isolation'),
           checkRow(correct, 'The arithmetic is correct: the enclave\'s result equals the reference', 'fx-result'),
-          checkRow(match, match ? `The exponent rebuilt from page numbers alone equals the secret (${rec.bits.length} bits)` : 'The rebuilt exponent differs from the secret', 'fx-recovered', 'the leak'),
+          checkRow(match, match ? `The exponent rebuilt from page numbers alone equals the secret (${rec.bits.length} ${rec.bits.length === 1 ? 'bit' : 'bits'})` : 'The rebuilt exponent differs from the secret', 'fx-recovered', 'the leak'),
         ),
+        ...(rec.note ? [h('p', { class: 'help', 'data-claim': 'rec-note' }, rec.note)] : []),
         verdict('alarm', 'MEMORY SEALED — AND THE KEY READ FROM ITS FOOTSTEPS'),
         h(
           'div',

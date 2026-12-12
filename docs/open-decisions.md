@@ -1,7 +1,7 @@
 # Open decisions — Enclave Breach
 
-The accuracy pass is blocked on one decision for the owner. It is recorded
-here, not resolved. Source of the blocker: `tools/challenge-manifest.json` in
+**Status: resolved 2026-12-11 (option A).** The owner approved the
+recommendation. This file keeps the record of the decision. Source of the blocker: `tools/challenge-manifest.json` in
 the crypto-lab hub repo (`accuracy.blocker` for `enclave-breach`).
 
 ## 1. Exponent 0 vs 1, and a fully lost trace
@@ -58,7 +58,9 @@ C. **Change only the lost-trace case.** Fix (b) and leave (a) as it is.
 *For students:* removes the false "certain" bit. The 0-vs-1 claim stays false
 in this model.
 
-**Recommendation.** A. It makes every recovery statement true for the model as
+**Resolution.** Option A was implemented in `src/attack/recover.ts`. A complete leaky trace with no loop page recovers exponent 0, and one with the loop page but no square or multiply recovers exponent 1. A trace cut before the loop page returns zero known bits, shown as "(none)". The recovery panel shows the reason as a note. `claims.md` and the README were updated. New unit tests (`src/enclave/enclave.test.ts`) and claims tests (`e2e/claims.spec.ts`) cover exponents 0 and 1 and the lost-trace case. Schedules, vectors and the Challenge predictions are unchanged.
+
+**Recommendation (as recorded).** A. It makes every recovery statement true for the model as
 built, and it is the stronger lesson (any page, not just the arithmetic, can
 leak). The Challenge is unaffected. Its worked programs use exponents 2/3 and
 5/6, and its count modes already treat 0 and 1 as different (3 vs 4 faults).

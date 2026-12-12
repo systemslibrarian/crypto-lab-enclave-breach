@@ -79,13 +79,32 @@ test.describe('displayed claims', () => {
     await expect(page.locator('#breach-fixture')).toHaveCount(0);
   });
 
-  test('exponent 0: no square or multiply ran, and the page says there is nothing to recover', async ({ page }) => {
+  test('exponent 0: no square or multiply ran, and the missing loop page still recovers 0', async ({ page }) => {
     await boot(page, 'dark');
     await runExp(page, '0');
     await openTab(page, /The OS view/);
     await expect(page.locator('[data-claim="os-sm-text"]')).toHaveText('(none)');
     await openTab(page, /Recover the exponent/);
-    await expect(page.locator('#rec-out')).toContainText('nothing more to recover');
+    await expect(page.locator('[data-claim="rec-bits"]')).toHaveText('0');
+    await expect(page.locator('[data-claim="rec-truth"]')).toHaveText('0');
+    await expect(page.locator('[data-claim="rec-note"]')).toContainText('only for exponent 0');
+  });
+
+  test('exponent 1: no square or multiply ran either, and the loop page recovers 1', async ({ page }) => {
+    await boot(page, 'dark');
+    await runExp(page, '1');
+    await openTab(page, /Recover the exponent/);
+    await expect(page.locator('[data-claim="rec-bits"]')).toHaveText('1');
+    await expect(page.locator('[data-claim="rec-note"]')).toContainText('only for exponent 1');
+  });
+
+  test('a short trace with every fault lost reports no known bits', async ({ page }) => {
+    await boot(page, 'dark');
+    await runExp(page, '0');
+    await openTab(page, /Recover the exponent/);
+    await page.locator('#rec-loss').selectOption('3');
+    await expect(page.locator('[data-claim="rec-bits"]')).toHaveText('(none)');
+    await expect(page.locator('#rec-out .verdict-alarm')).toContainText('no bit of the exponent is known');
   });
 
   test('the oblivious rewrite: 128 steps, identical to the traces for 0 and 2^64 − 1, correct, and no information', async ({ page }) => {

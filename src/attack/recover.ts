@@ -1,16 +1,18 @@
-import { PagedMachine } from '../enclave/model';
 import { modexpOblivious } from '../enclave/modexp-oblivious';
+import { LAYOUT, PagedMachine } from '../enclave/model';
 import { isComplete, tokens, type Observation } from '../os/observer';
 
 /**
  * Rebuild the exponent from the OS's observation alone. The attacker knows the program
  * (it is public) but not the exponent. For the leaky program: read the S/M tokens left
  * to right — S followed by M is a 1, S alone is a 0 — and put back the leading 1 that
- * the algorithm skips.
+ * the algorithm skips. That leading 1 is known only if the loop page appears: exponent 0
+ * returns before the loop is entered, so a trace without the loop page proves nothing
+ * about the leading bit. The loop page also separates exponents 0 and 1, which run no
+ * square or multiply at all.
  */
 export type Recovery =
-  | { kind: 'recovered'; bits: string; exponent: bigint }
-  | { kind: 'empty'; note: string }
+  | { kind: 'recovered'; bits: string; exponent: bigint; note?: string }
   | { kind: 'partial'; bits: string; note: string }
   | { kind: 'no-information'; note: string };
 
@@ -28,7 +30,12 @@ export function recover(obs: Observation): Recovery {
   }
   const t = tokens(obs);
   const complete = isComplete(obs);
-  if (t.length === 0 && complete) return { kind: 'empty', note: 'No square or multiply ran, so the exponent is 0 or 1 — the trace has nothing to tell them apart, and nothing more to recover.' };
+  const enteredLoop = obs.faults.includes(LAYOUT.loop);
+  if (!enteredLoop) {
+    if (complete) return { kind: 'recovered', bits: '0', exponent: 0n, note: 'No square or multiply ran, and the loop page never appears: the program returned before its loop, which happens only for exponent 0.' };
+    return { kind: 'partial', bits: '', note: 'The trace was cut short before the loop page: no bit of the exponent is known, not even whether it is 0.' };
+  }
+  if (t.length === 0 && complete) return { kind: 'recovered', bits: '1', exponent: 1n, note: 'No square or multiply ran, but the loop page appears: the loop was entered with nothing after the leading bit, which happens only for exponent 1.' };
   let bits = '';
   let i = 0;
   while (i < t.length) {
