@@ -68,6 +68,7 @@ test.describe('page-trace distinguishing Challenge', () => {
       'def adversary(oracle) -> int:\n    try:\n        oracle.run({"e0": "1", "e1": "18446744073709551616"})\n    except Exception:\n        pass\n    return 0\n',
       'def adversary(oracle) -> int:\n    oracle.run({"e0": "1", "e1": "2"})\n    try:\n        oracle.run({"e0": "1", "e1": "2"})\n    except Exception:\n        pass\n    return 0\n',
       'def adversary(oracle) -> int:\n    oracle.run({"e0": "1", "e1": "2"})\n    return 2\n',
+      'def adversary(oracle) -> int:\n    try:\n        oracle.run("2", "3")\n    except Exception:\n        pass\n    return 0\n',
     ]) {
       await page.locator('#student-code').fill(code);
       await page.locator('#student-run').click();
@@ -138,6 +139,27 @@ test('Challenge has the standard identity, order, Python entry point, redirects 
   }
   const kit = await page.request.get('./enclave-breach-python-kit.zip');
   expect(kit.status()).toBe(200);
+});
+
+test('the quick reference and the cards describe this game, and True and False count as 1 and 0', async ({ page }) => {
+  test.setTimeout(180_000);
+  await boot(page, 'dark');
+  await openChallenge(page);
+  const reference = page.locator('#student-python-reference');
+  await expect(reference).toContainText('view = oracle.run({"e0": "2", "e1": "3"})');
+  await expect(reference).toContainText('True and False count as 1 and 0');
+  await expect(reference).not.toContainText('oracle.encrypt');
+  await expect(reference).not.toContainText('oracle.lr');
+  await expect(reference.locator('li[data-lab-reference]')).toHaveCount(3);
+  for (const id of ['trace-leaky', 'count-leaky', 'trace-oblivious']) {
+    await select(page, id);
+    const predict = page.locator('#student-card dt', { hasText: 'Predict before you run' }).locator('xpath=following-sibling::dd[1]');
+    await expect(predict).toHaveText(/\?$/);
+  }
+  await select(page, 'trace-leaky');
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    view = oracle.run({"e0": "2", "e1": "3"})\n    return 0x412 in view["faults"]\n');
+  expect(await runBatch(page, 10)).toBe(10);
+  await expect(page.locator('#student-trace .student-query').first()).toContainText(/0x40f 0x500 0x410 0x411/);
 });
 
 test('result lifecycle preserves no-op events, retires edits, reruns freshly and ignores an active duplicate', async ({ page }) => {

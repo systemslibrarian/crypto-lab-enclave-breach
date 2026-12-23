@@ -40,6 +40,12 @@ const owners = {
   "forgotten sticky failure": "refuses exponents of 2^64 and above, and the failure is fatal",
   "scored with pending run": "rejects a result while a run is outstanding",
   "world-dependent error message": "both worlds give identical representations and identical exact errors",
+  "any answer accepted": "accepts only the answers 0 and 1, and a refused answer ends the game",
+  "2^64 - 1 refused": "accepts exponents 0 through 2^64 - 1 written in canonical decimal, and nothing else",
+  "leading zeros accepted": "accepts exponents 0 through 2^64 - 1 written in canonical decimal, and nothing else",
+  "game scored twice": "scores a game once and closes it",
+  "secrets not from crypto randomness": "draws the hidden bit, modulus and base with crypto.getRandomValues",
+  "record leaks the modulus": "records the exponents and the public view only, and explains the result",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -54,6 +60,12 @@ const mutations = [
   ["forgotten sticky failure", [[CHALLENGE, "if (failure) throw failure;", "if (false) throw failure;"]]],
   ["scored with pending run", [[CHALLENGE, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["world-dependent error message", [[CHALLENGE, "failure ??= cause instanceof Error ? cause : new Error('The oracle failed.');", "failure ??= cause instanceof Error ? Object.assign(cause, { message: cause.message + (bit === 1 ? ' ' : '') }) : new Error('The oracle failed.');"]]],
+  ["any answer accepted", [[CHALLENGE, "    if (raw !== 0 && raw !== 1) return fail(new TypeError('Return exactly 0 (e0 ran) or 1 (e1 ran).'));\n    return raw;", "    return raw as 0 | 1;"]]],
+  ["2^64 - 1 refused", [[CHALLENGE, "if (value >= LIMIT) throw new RangeError", "if (value >= LIMIT - 1n) throw new RangeError"]]],
+  ["leading zeros accepted", [[CHALLENGE, "!/^(0|[1-9][0-9]{0,19})$/.test(raw)", "!/^([0-9]{1,20})$/.test(raw)"]]],
+  ["game scored twice", [[CHALLENGE, "      closed = true;\n      return {", "      return {"]]],
+  ["secrets not from crypto randomness", [[CHALLENGE, "randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n))", "randomBytes: (n) => new Uint8Array(n).map(() => Math.floor(Math.random() * 256))"]]],
+  ["record leaks the modulus", [[CHALLENGE, "input: `e0=${pair.e0} e1=${pair.e1}`", "input: `e0=${pair.e0} e1=${pair.e1} m=${mod}`"]]],
 ];
 
 const evidence = {

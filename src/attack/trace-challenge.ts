@@ -102,7 +102,7 @@ export async function createTraceChallenge(mode: TraceMode, platform: TracePlatf
           const v0 = osView(mode, pair.e0, base, mod);
           const v1 = osView(mode, pair.e1, base, mod);
           const view = bit === 1 ? v1 : v0;
-          transcript.push({ method: 'run', input: `e0=${pair.e0} e1=${pair.e1}`, output: 'faults' in view ? `${view.faults.length} faults: ${view.faults.slice(0, 12).map((p) => p.toString(16)).join(' ')}${view.faults.length > 12 ? ' …' : ''}` : `${view.faultCount} faults` });
+          transcript.push({ method: 'run', input: `e0=${pair.e0} e1=${pair.e1}`, output: 'faults' in view ? `${view.faults.length} faults: ${view.faults.slice(0, 12).map((p) => `0x${p.toString(16)}`).join(' ')}${view.faults.length > 12 ? ' …' : ''}` : `${view.faultCount} faults` });
           const response: WireValue = 'faults' in view ? { program: view.program, faults: [...view.faults] } : { program: view.program, faultCount: view.faultCount };
           return response;
         } catch (error) {

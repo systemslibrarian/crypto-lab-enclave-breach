@@ -11,9 +11,11 @@ downloadable home-practice kit.
    at most once. Both strings must be canonical decimal exponents below 2^64.
 3. The challenger runs the selected exponent. It returns a dictionary with the
    public program label and either the full ordered fault list or its count.
-4. The adversary returns exactly the Python integer `0` or `1`. Success means
-   that value equals `b`. Boolean values, malformed calls, a second call,
-   exceptions and timeouts fail closed without being scored as guesses.
+4. The adversary returns the Python integer `0` or `1` (`True` and `False`
+   count as `1` and `0`). Success means that value equals `b`. Malformed
+   calls, a second call (also when the program catches the error), any other
+   return value, exceptions and timeouts end the batch without being scored
+   as guesses.
 
 The full-trace and count games use the lab’s existing leaky
 square-and-multiply schedule. The oblivious game always squares and multiplies

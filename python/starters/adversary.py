@@ -1,6 +1,9 @@
 def adversary(oracle) -> int:
-    """Return 0 if e0 ran or 1 if e1 ran."""
+    # Two exponents as decimal text, below 2^64.
     view = oracle.run({"e0": "1", "e1": "2"})
-    # TODO: inspect only this operating-system view and replace the placeholder.
-    _ = view
+    # The enclave ran e0 (hidden bit 0) or e1 (bit 1).
+    # view holds what the operating system saw:
+    # view["faults"]: the fault page numbers, or
+    # view["faultCount"]: their number (count game).
+    # TODO: return 0 if you think e0 ran, 1 if e1 ran.
     return 0

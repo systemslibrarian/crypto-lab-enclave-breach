@@ -3,12 +3,21 @@
  * published schedule (square for every bit after the leading 1, multiply for
  * every 1 bit) and from the lab's own recovery attack, not from the challenger.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createTraceChallenge, osView, type TraceMode, type TracePlatform } from './trace-challenge';
 import { recover } from './recover';
 import { seededBytes } from '../testing/seeded';
-import { FAULT_COUNT_ATTACK, MULTIPLY_PAGE_ATTACK, SAME_WEIGHT_COUNT_ATTACK } from '../student-challenge';
+import {
+  FAULT_COUNT_ATTACK,
+  MULTIPLY_PAGE_ATTACK,
+  PYTHON_FAULT_COUNT_ATTACK,
+  PYTHON_MULTIPLY_PAGE_ATTACK,
+  PYTHON_SAME_WEIGHT_COUNT_ATTACK,
+  PYTHON_STARTER,
+  SAME_WEIGHT_COUNT_ATTACK,
+  traceExercises,
+} from '../student-challenge';
 
 type Program = (oracle: { run: (x: unknown) => Promise<unknown> }) => Promise<0 | 1>;
 const compile = (source: string): Program => new Function(`return (${source});`)() as Program;
@@ -119,5 +128,88 @@ describe('worked programs meet the predictions', () => {
     const s = await rate('trace-oblivious', MULTIPLY_PAGE_ATTACK, 1000, 9000);
     expect(s).toBeGreaterThan(0.43);
     expect(s).toBeLessThan(0.57);
+  });
+});
+
+describe('win rule parts, limits and the post-game record', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('accepts only the answers 0 and 1, and a refused answer ends the game', async () => {
+    for (const bad of [2, -1, '1', true, null, 1.5, [1]]) {
+      const game = await createTraceChallenge('trace-leaky', scripted(1));
+      expect(() => game.parseResult(bad), String(bad)).toThrow('Return exactly 0 (e0 ran) or 1 (e1 ran).');
+      await expect(game.oracles.run({ e0: '2', e1: '3' })).rejects.toThrow('Return exactly 0 (e0 ran) or 1 (e1 ran).');
+    }
+    const game = await createTraceChallenge('trace-leaky', scripted(1));
+    expect(game.parseResult(1)).toBe(1);
+    expect(game.parseResult(0)).toBe(0);
+  });
+
+  it('accepts exponents 0 through 2^64 - 1 written in canonical decimal, and nothing else', async () => {
+    for (const value of ['0', '1', '18446744073709551615']) {
+      const game = await createTraceChallenge('trace-leaky', scripted(1));
+      const view = await game.oracles.run({ e0: '2', e1: value }).catch((error: Error) => error.message);
+      expect(view, value).toEqual(osView('trace-leaky', BigInt(value), 7n, 101n));
+    }
+    for (const [value, message] of [
+      ['01', 'e1 must be a decimal string'], ['', 'e1 must be a decimal string'], [' 1', 'e1 must be a decimal string'],
+      ['1\n', 'e1 must be a decimal string'], ['1'.repeat(21), 'e1 must be a decimal string'], ['0x10', 'e1 must be a decimal string'],
+      ['18446744073709551616', 'e1 must be below 2^64.'], ['99999999999999999999', 'e1 must be below 2^64.'],
+    ] as const) {
+      const game = await createTraceChallenge('trace-leaky', scripted(1));
+      await expect(game.oracles.run({ e0: '2', e1: value }), JSON.stringify(value)).rejects.toThrow(message);
+    }
+  });
+
+  it('scores a game once and closes it', async () => {
+    const game = await createTraceChallenge('trace-leaky', scripted(0));
+    expect((await game.finish(0)).won).toBe(true);
+    expect(() => game.finish(0)).toThrow('This game is already closed.');
+    await expect(game.oracles.run({ e0: '2', e1: '3' })).rejects.toThrow('This game is already closed.');
+  });
+
+  it('draws the hidden bit, modulus and base with crypto.getRandomValues', async () => {
+    const spy = vi.spyOn(globalThis.crypto, 'getRandomValues');
+    await createTraceChallenge('trace-leaky');
+    expect(spy.mock.calls.map(([array]) => (array as Uint8Array).length)).toEqual([1, 8, 8]);
+  });
+
+  it('records the exponents and the public view only, and explains the result', async () => {
+    for (const [bitByte, guess, title, detail] of [
+      [1, 1, 'Correct guess', 'Your guess was 1; the enclave ran e1.'],
+      [0, 1, 'Incorrect guess', 'Your guess was 1; the enclave ran e0.'],
+    ] as const) {
+      const game = await createTraceChallenge('trace-leaky', scripted(bitByte));
+      await game.oracles.run({ e0: '2', e1: '3' });
+      const outcome = await game.finish(guess);
+      expect(outcome).toMatchObject({ won: guess === (bitByte & 1), title, detail, record: { construction: 'trace-leaky' } });
+      const expected = bitByte & 1 ? '7 faults: 0x40f 0x500 0x410 0x411 0x410 0x412 0x40f' : '5 faults: 0x40f 0x500 0x410 0x411 0x40f';
+      expect(outcome.queries).toEqual([{ method: 'run', input: 'e0=2 e1=3', output: expected }]);
+    }
+    const oblivious = await createTraceChallenge('trace-oblivious', scripted(1));
+    await oblivious.oracles.run({ e0: '5', e1: '6' });
+    const [entry] = (await oblivious.finish(1)).queries;
+    expect(entry!.output).toBe('259 faults: 0x40f 0x500 0x410 0x411 0x410 0x412 0x410 0x411 0x410 0x412 0x410 0x411 …');
+    const count = await createTraceChallenge('count-leaky', scripted(1));
+    await count.oracles.run({ e0: '5', e1: '6' });
+    expect((await count.finish(1)).queries[0]!.output).toBe('9 faults');
+    // The scripted modulus and base (from bytes 0x5a) never appear in the record.
+    const mod = 0x5a5a5a5a5a5a5a5an | 1n | (1n << 63n);
+    const base = 2n + (0x5a5a5a5a5a5a5a5an % (mod - 3n));
+    const game = await createTraceChallenge('trace-leaky', scripted(1));
+    await game.oracles.run({ e0: '2', e1: '3' });
+    const record = JSON.stringify(await game.finish(1));
+    for (const secret of [mod, base]) for (const radix of [10, 16]) expect(record).not.toContain(secret.toString(radix));
+  });
+
+  it('the Python kit carries the page\'s own starter and worked programs', () => {
+    expect(readFileSync('python/starters/adversary.py', 'utf8')).toBe(PYTHON_STARTER);
+    expect(readFileSync('python/solutions/multiply_page.py', 'utf8')).toBe(PYTHON_MULTIPLY_PAGE_ATTACK);
+    expect(readFileSync('python/solutions/fault_count.py', 'utf8')).toBe(PYTHON_FAULT_COUNT_ATTACK);
+    expect(readFileSync('python/solutions/same_weight_count.py', 'utf8')).toBe(PYTHON_SAME_WEIGHT_COUNT_ATTACK);
+    for (const exercise of traceExercises) {
+      expect(exercise.python?.starter).toBe(PYTHON_STARTER);
+      expect(exercise.card?.predict, exercise.id).toMatch(/\?$/);
+    }
   });
 });

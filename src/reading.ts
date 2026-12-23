@@ -67,8 +67,8 @@ export const READING_DATA = {
       { paper: 'zeroTrace', why: 'The threat model excludes denial of service and hardware power or electromagnetic attacks; ZeroTrace is a reading extension, not code used by this lab.' },
     ],
     challenge: [
-      { paper: 'controlledChannel', why: 'The measured distinguishing result concerns only the exact full trace or count returned by this fair-bit teaching game.' },
-      { paper: 'zeroTrace', why: 'The oblivious control fixes this model’s page schedule; it does not establish stronger machine-level trace indistinguishability.' },
+      { paper: 'controlledChannel', why: 'Section III-A, Figure 1: when two branches call functions on different code pages, the page fault shows which branch ran. Section VII: one defence is to rewrite the program so that its memory access pattern does not depend on sensitive data.' },
+      { paper: 'zeroTrace', why: 'A library of oblivious memory primitives for Intel SGX, built from oblivious RAM. The oblivious rewrite here is much smaller: it hides only which pages are used, in this model.' },
     ],
   },
   labels: {

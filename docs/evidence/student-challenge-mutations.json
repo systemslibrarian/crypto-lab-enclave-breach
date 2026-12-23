@@ -1,19 +1,19 @@
 {
-  "recordedAt": "2026-12-11T12:28:28.984Z",
-  "baselinePassed": 12,
+  "recordedAt": "2026-12-23T03:13:20.191Z",
+  "baselinePassed": 18,
   "baselineBuildPassed": true,
   "baselineBundle": {
-    "file": "index-JzEfs7rH.js",
-    "sha256": "cb440eb1d52e0c540bec688d5b11ed761fd825c367c372bf275ff41f1dde8a4a"
+    "file": "index-r7SSRkdw.js",
+    "sha256": "9cc2a9f69c4ac40e64bc627c8b9a357932f1253f4760479477fb791915a2f286"
   },
   "validationCommand": "npm run build",
   "sources": {
-    "src/attack/trace-challenge.ts": "976d1124d58309ef84fbb3fc39f6d05fbb21abbada8a1b72e8f8d1013e74b71a"
+    "src/attack/trace-challenge.ts": "9c52f8c632bb1639bede376fd8693be633a2201151b4bb44bef87cebc740e80a"
   },
   "testsSha256": {
-    "src/attack/trace-challenge.test.ts": "a447e81ca381777e2529992cb3c6494da490c566b25a96292e2b0a9df93642ca"
+    "src/attack/trace-challenge.test.ts": "eeb7c95a7c5d06fec1dc6e25de7e623b0da63dc15e7faeedd6790b2552a28593"
   },
-  "runnerSha256": "8435b6cd3bcbe9acb43a557c8fb923be73d1ed56de4ed34f0ec509c89dcd5555",
+  "runnerSha256": "6b8bd92955765b27138029369f4dead150abc53b08626a9c2c8402ecbebf25aa",
   "sharedRunner": {
     "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
@@ -23,21 +23,23 @@
       "name": "inverted scorer",
       "owner": "side-channel game mechanics returns the OS view of e_b for the bit drawn from one random byte",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:50:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:59:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "worked programs meet the predictions full leaky trace: the multiply-page test wins every game",
-        "worked programs meet the predictions fault count: exponents 2 and 3 are always told apart"
+        "worked programs meet the predictions fault count: exponents 2 and 3 are always told apart",
+        "win rule parts, limits and the post-game record scores a game once and closes it",
+        "win rule parts, limits and the post-game record records the exponents and the public view only, and explains the result"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CthEvjOH.js",
-        "sha256": "a9973652828f97c0a161c6eceea619f2c63f81e3a8134fb09c65cf0ffc2dca8a"
+        "file": "index-C0tTnWvE.js",
+        "sha256": "a26d232e0d036daf147c3d4338f927156abe26980fb65f5dd2903cc1a51f0d43"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "17d2b5badd7efba0e0b722d960b0e7ab41d196c49473dc1423239327bc5adca3"
+        "src/attack/trace-challenge.ts": "f924707ab05cd6ba661cbe6a5da9a43647d5db0b942126a1b22fb2a413c34bc8"
       },
       "killed": true
     },
@@ -45,22 +47,24 @@
       "name": "reversed worlds",
       "owner": "side-channel game mechanics returns the OS view of e_b for the bit drawn from one random byte",
       "failureMessages": [
-        "AssertionError: expected 22n to be 13n // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:49:58\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 22n to be 13n // Object.is equality\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:58:58\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "side-channel game mechanics count mode reveals only the number of faults",
         "worked programs meet the predictions full leaky trace: the multiply-page test wins every game",
-        "worked programs meet the predictions fault count: exponents 2 and 3 are always told apart"
+        "worked programs meet the predictions fault count: exponents 2 and 3 are always told apart",
+        "win rule parts, limits and the post-game record accepts exponents 0 through 2^64 - 1 written in canonical decimal, and nothing else",
+        "win rule parts, limits and the post-game record records the exponents and the public view only, and explains the result"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BfDaE1kQ.js",
-        "sha256": "fd0248ed8b83f039afd46e3c586f220ccabf2ea77699ff30469b751deae39b52"
+        "file": "index-DMlWp85c.js",
+        "sha256": "e9bb33d5f45037bc34ec67c5d97f59a92de4b7e4112a2a989e2b6961476eb716"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "0feaedb26afd9af6afc73f0d2778307d7ec53031f814b943ddf427bcdc4afa82"
+        "src/attack/trace-challenge.ts": "d6d16fc827f795b85a04d858d0b10697d64898247bd3375eea8f1f9717b195a1"
       },
       "killed": true
     },
@@ -68,21 +72,23 @@
       "name": "fixed challenge bit",
       "owner": "side-channel game mechanics returns the OS view of e_b for the bit drawn from one random byte",
       "failureMessages": [
-        "AssertionError: expected 22n to be 13n // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:49:58\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 22n to be 13n // Object.is equality\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:58:58\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "worked programs meet the predictions fault count: exponents 5 and 6 fall to 1/2",
-        "worked programs meet the predictions oblivious trace: the multiply-page test falls to 1/2"
+        "worked programs meet the predictions oblivious trace: the multiply-page test falls to 1/2",
+        "win rule parts, limits and the post-game record scores a game once and closes it",
+        "win rule parts, limits and the post-game record records the exponents and the public view only, and explains the result"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-DlOFvmBv.js",
-        "sha256": "e14fa428cd5c020ad75c9837c54e4c2b698d119bb7160e8257802e61086214d0"
+        "file": "index-B7J2Z6Nx.js",
+        "sha256": "7d8438f87cb0b11d6317319b020ce966948d0e2d048829ba9c0c59e45f09d82e"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "b4d02a4a963e21d30c01168b9e1401913bc627f82aa18e494eeb065bcdd6b610"
+        "src/attack/trace-challenge.ts": "fa235ce5a657bed3121fb9c37b73bfae028ecd34586693880a1183dbc3e1ef1c"
       },
       "killed": true
     },
@@ -90,20 +96,21 @@
       "name": "oblivious exercise runs the leaky program",
       "owner": "worked programs meet the predictions oblivious trace: the multiply-page test falls to 1/2",
       "failureMessages": [
-        "AssertionError: expected 1 to be less than 0.57\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:121:15\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected 1 to be less than 0.57\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:130:15\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
-        "side-channel game mechanics the oblivious trace is the same for every exponent below 2^64"
+        "side-channel game mechanics the oblivious trace is the same for every exponent below 2^64",
+        "win rule parts, limits and the post-game record records the exponents and the public view only, and explains the result"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CtXUSMMr.js",
-        "sha256": "5098d9790e4cc10e3956f9ab006ac3c3d9ff7e0ce14116a6492fac049806aca9"
+        "file": "index-C0zB3Ose.js",
+        "sha256": "dde93171b97afd43ff8c20a3b1b5152d1afabdd2136a73904866216071a92473"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "9ebf8662a028976e5b968d7ad42d4f349560855cce5aa242019e046012282488"
+        "src/attack/trace-challenge.ts": "cfe7f8c1d734216e67332a02784947d20e4562dcd3587409950cb9186abf2074"
       },
       "killed": true
     },
@@ -111,21 +118,22 @@
       "name": "count channel leaks the full trace",
       "owner": "side-channel game mechanics count mode reveals only the number of faults",
       "failureMessages": [
-        "AssertionError: expected [ 'faults', 'program' ] to deeply equal [ 'faultCount', 'program' ]\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:57:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected [ 'faults', 'program' ] to deeply equal [ 'faultCount', 'program' ]\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:66:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "side-channel game mechanics reproduces the shared browser/Python OS-view fixtures",
-        "worked programs meet the predictions fault count: exponents 2 and 3 are always told apart"
+        "worked programs meet the predictions fault count: exponents 2 and 3 are always told apart",
+        "win rule parts, limits and the post-game record records the exponents and the public view only, and explains the result"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-VfVbD3U2.js",
-        "sha256": "eaf6d8d1739182bb20f9a8877813586ac95b45641403745007feaf28d5659f14"
+        "file": "index-CGpGO8QM.js",
+        "sha256": "71c13670a4bd82ac57eea6d2521b22dbc13f3c25a1e296493a6d22ce7adf569a"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "e1843ea59e21c445e7abe4640663ce3011a40fa05060f12d5fd5c927c6b1500a"
+        "src/attack/trace-challenge.ts": "4661551fcd480131a2800ec07d2bba7d2db22e1271f1162a64427d723f38a7b4"
       },
       "killed": true
     },
@@ -133,18 +141,20 @@
       "name": "exponents of 2^64 and above accepted",
       "owner": "side-channel game mechanics refuses exponents of 2^64 and above, and the failure is fatal",
       "failureMessages": [
-        "Error: expected [Function] to throw error including 'e1 must be below 2^64.' but got 'the exponent is wider than 64 bits: r…'\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyr"
+        "Error: expected [Function] to throw error including 'e1 must be below 2^64.' but got 'the exponent is wider than 64 bits: r…'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1696:22)\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace"
       ],
-      "otherFailures": [],
+      "otherFailures": [
+        "win rule parts, limits and the post-game record accepts exponents 0 through 2^64 - 1 written in canonical decimal, and nothing else"
+      ],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BHH89pHD.js",
-        "sha256": "c6b18e4df72ed6ed48dd3b646363adfcb75539535dffe2e0caeccc6205674f46"
+        "file": "index-BqEtgWFQ.js",
+        "sha256": "4ee8ff425003fd327bded6a292ec444b3c9716c607ada610b5f268ea07dd441c"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "8c31e6d811b9cf9c24fb7a52dc5f09976b94aad378e289e63f508f56fcab41b7"
+        "src/attack/trace-challenge.ts": "5608b7e1959cb231347596ba8e2f83be893868b27672d3b565a2632d2c41f4aa"
       },
       "killed": true
     },
@@ -152,18 +162,18 @@
       "name": "second run permitted",
       "owner": "side-channel game mechanics runs the enclave once per game",
       "failureMessages": [
-        "Error: promise resolved \"{ program: 'leaky', …(1) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-G"
+        "Error: promise resolved \"{ program: 'leaky', …(1) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1696:22)\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:87:57\n    at process.processTicks"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-BdoUKRBa.js",
-        "sha256": "6200ef15dd6b6040993c0afd5a53c18efbdf6237888e6f1449a861da0c4048e3"
+        "file": "index-ZiUob83p.js",
+        "sha256": "0868d613a8888bc6c58c4713c86c87d1b6da1bf90fad119428a8fadfa43998d4"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "57ec1cbcda29cdb4b553298cc50b47f70efa58cc3345a723612a20d0645546e3"
+        "src/attack/trace-challenge.ts": "360779aae68c6d27fb9d47e8be86b3430888c05b906de4d223bb7f7324e7521d"
       },
       "killed": true
     },
@@ -171,18 +181,20 @@
       "name": "forgotten sticky failure",
       "owner": "side-channel game mechanics refuses exponents of 2^64 and above, and the failure is fatal",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1657:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:72:39\n    at p"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1657:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1737:25)\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:81:39\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n "
       ],
-      "otherFailures": [],
+      "otherFailures": [
+        "win rule parts, limits and the post-game record accepts only the answers 0 and 1, and a refused answer ends the game"
+      ],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-OlXrw38n.js",
-        "sha256": "2c4317faf34a9806342b6c1ba62da28ee3bde079ce9af3b8f5620413eb7d5249"
+        "file": "index-DFw0eATH.js",
+        "sha256": "fa4d8ead511cc1ff7bc4152b1e92b7bd065d195277691f2b7546b34b51bb35d8"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "67ee73c56c7f5de4a73fd3f8ce68b74b9af4a1ed5fbea9b5bdfe5538b516ece3"
+        "src/attack/trace-challenge.ts": "32de23306715a9e5b76b6499a9c35cf3fa06ab20e25a4b4ba0507e6629c31c3a"
       },
       "killed": true
     },
@@ -190,18 +202,18 @@
       "name": "scored with pending run",
       "owner": "side-channel game mechanics rejects a result while a run is outstanding",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1657:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:84:34\n    at p"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1657:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1737:25)\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:93:34\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-GP9Hc33N.js",
-        "sha256": "332eb3c6bef23a1d032119e507a4e198d0b5c2664929f3b5719c7c2ce33131c2"
+        "file": "index-HH2bnrJ5.js",
+        "sha256": "90a8e4e798d929e1114c2bc27c07d7cf8074fd7b1a32ab2ab0b13bf962dd45df"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "34771ef4a30cc1d225c4ac52806396c36034c2b10aa68ab667aa0611ec8280cd"
+        "src/attack/trace-challenge.ts": "b023cebaedf8ba1bedc8293766e40e680c1240d959b386a16e7b922f4df994a6"
       },
       "killed": true
     },
@@ -209,26 +221,140 @@
       "name": "world-dependent error message",
       "owner": "side-channel game mechanics both worlds give identical representations and identical exact errors",
       "failureMessages": [
-        "AssertionError: expected [ '[\"faults\",\"program\"]', …(9) ] to deeply equal [ '[\"faults\",\"program\"]', …(9) ]\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/enclave-breach-challenge-mutations-GY4UJA/src/attack/trace-challenge.test.ts:102:21\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected [ '[\"faults\",\"program\"]', …(9) ] to deeply equal [ '[\"faults\",\"program\"]', …(9) ]\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:111:21\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
       "productionBundle": {
-        "file": "index-CvetO4lR.js",
-        "sha256": "6b4bb565689d4c3d7b5702238a1d5480e958240a487790c710ce97ccb39f5377"
+        "file": "index-CtE-GO5D.js",
+        "sha256": "556d8e98da3a8f0a2833afd157f7c9a9cc10d695ae77de7662e53645c4120d9c"
       },
       "productionBundleChanged": true,
       "mutatedSha256": {
-        "src/attack/trace-challenge.ts": "bb68f49d92c32c8a5e70be079492d60ad3d43fc7378142e8278b20374734c108"
+        "src/attack/trace-challenge.ts": "5ac432e197d4489ebd689b78e9afe968f7a7aa0ec489019b1a7c0c29dda510dd"
+      },
+      "killed": true
+    },
+    {
+      "name": "any answer accepted",
+      "owner": "win rule parts, limits and the post-game record accepts only the answers 0 and 1, and a refused answer ends the game",
+      "failureMessages": [
+        "AssertionError: 2: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1657:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1737:25)\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:140:56\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "index-CbgfEDtK.js",
+        "sha256": "a47da6d0a919a08e69bebf6599b3bfe0869a5141f419f550c259c8209228d7e2"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/attack/trace-challenge.ts": "7241b9459ecd4c59224cd921d5ec4663e886e229f1ac7f6536c9ee210ed81e45"
+      },
+      "killed": true
+    },
+    {
+      "name": "2^64 - 1 refused",
+      "owner": "win rule parts, limits and the post-game record accepts exponents 0 through 2^64 - 1 written in canonical decimal, and nothing else",
+      "failureMessages": [
+        "AssertionError: 18446744073709551615: expected 'e1 must be below 2^64.' to deeply equal { program: 'leaky', …(1) }\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:152:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "index-DGsmCgQp.js",
+        "sha256": "2f8c82d1d5c9396f5ff726abf183eb8953f16714883382360d14a7efe2898750"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/attack/trace-challenge.ts": "3f081fe0417026bd62db1f0dd4171790b2393c9177911322adbf2f8451b4b565"
+      },
+      "killed": true
+    },
+    {
+      "name": "leading zeros accepted",
+      "owner": "win rule parts, limits and the post-game record accepts exponents 0 through 2^64 - 1 written in canonical decimal, and nothing else",
+      "failureMessages": [
+        "Error: promise resolved \"{ program: 'leaky', …(1) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at _Assertion.propertyGetter (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1696:22)\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:160:84\n    at process.processTick"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "index-Dy7bTMhI.js",
+        "sha256": "0443ccc52f5ae8027ab21fce391c0d77f2bd1aad1b093278ac6523093640f7f8"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/attack/trace-challenge.ts": "707834bd38f74efe9f7a7c03c0d676f82e61ba7ceb2eaac3de81801210995baf"
+      },
+      "killed": true
+    },
+    {
+      "name": "game scored twice",
+      "owner": "win rule parts, limits and the post-game record scores a game once and closes it",
+      "failureMessages": [
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2002:114)\n    at Proxy.<anonymous> (file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/index.DNcttN5a.js:1657:14)\n    at Proxy.methodWrapper (file:///home/user/crypto-lab-enclave-breach/node_modules/chai/index.js:1737:25)\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:167:34\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "index-DaDVlbIa.js",
+        "sha256": "80ddc25321bc63c54c7236398320683e9f2aeb787a1b3cc7c0d3b7a6c2474e01"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/attack/trace-challenge.ts": "1e14dbbf79eb99e6ad2d5d13401a564c0d8b7787a76a147072a1c198022bf410"
+      },
+      "killed": true
+    },
+    {
+      "name": "secrets not from crypto randomness",
+      "owner": "win rule parts, limits and the post-game record draws the hidden bit, modulus and base with crypto.getRandomValues",
+      "failureMessages": [
+        "AssertionError: expected [] to deeply equal [ 1, 8, 8 ]\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:174:75\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "index-DqFXQQ6B.js",
+        "sha256": "402555b7f075375a3a665261def4c24cdee4699dc775f092a468157db69a2dea"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/attack/trace-challenge.ts": "95a922440cb4d32f74bcf4829f247c4457158953b4b113cc842172ec882886ce"
+      },
+      "killed": true
+    },
+    {
+      "name": "record leaks the modulus",
+      "owner": "win rule parts, limits and the post-game record records the exponents and the public view only, and explains the result",
+      "failureMessages": [
+        "AssertionError: expected [ { method: 'run', …(2) } ] to deeply equal [ { method: 'run', …(2) } ]\n    at /tmp/enclave-breach-challenge-mutations-HREF6c/src/attack/trace-challenge.test.ts:187:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/user/crypto-lab-enclave-breach/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "index-CD-iRdnA.js",
+        "sha256": "77fe12d01b8961b9f2086f65ecf5c7944cc6cbe2b9af007e3c3bb6dab37a241f"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/attack/trace-challenge.ts": "b8d16fedc31355a842412cc6e21575e9165f693d537ce5b1e19b1fe01e155aec"
       },
       "killed": true
     }
   ],
-  "restoredPassed": 12,
+  "restoredPassed": 18,
   "restoredBundle": {
-    "file": "index-JzEfs7rH.js",
-    "sha256": "cb440eb1d52e0c540bec688d5b11ed761fd825c367c372bf275ff41f1dde8a4a"
+    "file": "index-r7SSRkdw.js",
+    "sha256": "9cc2a9f69c4ac40e64bc627c8b9a357932f1253f4760479477fb791915a2f286"
   },
   "restored": true,
   "allKilled": true

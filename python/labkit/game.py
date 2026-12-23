@@ -1,4 +1,9 @@
-"""Native mirror of the Enclave Breach page-fault distinguishing games."""
+"""Native mirror of the Enclave Breach page-fault distinguishing games.
+
+For this classroom game only: the page-fault model below re-derives, in plain
+Python, the schedule of the page's modelled enclave (src/enclave/). It is not a
+model of real SGX hardware.
+"""
 
 import re
 import secrets
@@ -10,6 +15,12 @@ MULTIPLY = 0x412
 DATA = 0x500
 LIMIT = 1 << 64
 MODES = ("trace-leaky", "count-leaky", "trace-oblivious")
+
+# The same refusal texts as the page (src/attack/trace-challenge.ts).
+PAIR_MESSAGE = "run expects { e0, e1 }: two exponents as decimal strings."
+ONCE_MESSAGE = "This game runs the enclave once."
+GUESS_MESSAGE = "Return exactly 0 (e0 ran) or 1 (e1 ran)."
+CLOSED_MESSAGE = "This game is already closed."
 
 
 class GameError(Exception):
@@ -67,17 +78,20 @@ def _exponent(raw, name):
 
 
 class TraceGame:
-    """One fair-bit game with a one-call, sticky-failure oracle."""
+    """One fair-bit game with a one-call, sticky-failure oracle.
+
+    Your program never receives this object: run_game.py gives it an oracle
+    with the method run and nothing else, as the page does.
+    """
 
     def __init__(self, mode="trace-leaky", random_bytes=None):
         if mode not in MODES:
             raise GameError("Unknown construction.")
-        self.mode = mode
+        self._mode = mode
         self._random_bytes = random_bytes or secrets.token_bytes
-        bit_bytes = self._fresh(1)
-        self.bit = bit_bytes[0] & 1
-        self.modulus = int.from_bytes(self._fresh(8), "big") | 1 | (1 << 63)
-        self.base = 2 + int.from_bytes(self._fresh(8), "big") % (self.modulus - 3)
+        self._bit = self._fresh(1)[0] & 1
+        self._modulus = int.from_bytes(self._fresh(8), "big") | 1 | (1 << 63)
+        self._base = 2 + int.from_bytes(self._fresh(8), "big") % (self._modulus - 3)
         self._used = False
         self._closed = False
         self._failure = None
@@ -97,28 +111,32 @@ class TraceGame:
         if self._failure is not None:
             raise self._failure
         if self._closed:
-            raise GameError("This game is already closed.")
+            raise GameError(CLOSED_MESSAGE)
 
     def run(self, pair):
+        """run({"e0": str, "e1": str}) -> dict: the OS view of e0 or e1, once per game."""
         self._check_open()
         try:
             if type(pair) is not dict or set(pair) != {"e0", "e1"}:
-                raise GameError("run expects { e0, e1 }: two exponents as decimal strings.")
+                raise GameError(PAIR_MESSAGE)
             e0 = _exponent(pair["e0"], "e0")
             e1 = _exponent(pair["e1"], "e1")
             if self._used:
-                raise GameError("This game runs the enclave once.")
+                raise GameError(ONCE_MESSAGE)
             self._used = True
-            return os_view(self.mode, e1 if self.bit else e0)
+            # Both views are made in both worlds; only which one is returned depends on the bit.
+            views = (os_view(self._mode, e0), os_view(self._mode, e1))
+            return views[self._bit]
         except Exception as error:
             return self._fail(error)
 
     def finish(self, answer):
+        """Score the answer once: True when it equals the hidden bit."""
         self._check_open()
         if type(answer) is not int or answer not in (0, 1):
-            self._fail(GameError("Return exactly 0 (e0 ran) or 1 (e1 ran)."))
+            self._fail(GameError(GUESS_MESSAGE))
         self._closed = True
-        return answer == self.bit
+        return answer == self._bit
 
 
 def fixture_result(case):
