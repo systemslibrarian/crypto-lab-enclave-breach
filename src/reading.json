@@ -32,7 +32,7 @@
     "doi": "10.1145/3133956.3134038",
     "catalogId": "CL12517",
     "checkedUtc": "2026-12-23",
-    "note": "A systematic analysis of SGX memory side channels that finds eight attack vectors from the TLB to the DRAM modules, recovers an EdDSA secret key through a new page channel that avoids frequent enclave exits, and monitors enclave code at 64-byte granularity by combining cache and DRAM channels, so the page-fault trace in The OS view is only one of the ways an untrusted system can watch an enclave’s memory use."
+    "note": "A systematic analysis of SGX memory side channels that identifies eight potential attack vectors from the TLB to the DRAM modules, recovers an EdDSA secret key through a new page channel that avoids frequent enclave exits, and monitors enclave code at 64-byte granularity by combining cache and DRAM channels, so the page-fault trace in The OS view is only one of the ways an untrusted system can watch an enclave’s memory use."
   },
   {
     "label": "Controlled-channel attack on RSA key generation",
@@ -48,7 +48,7 @@
     "doi": "10.1145/233551.233553",
     "catalogId": "CL18631",
     "checkedUtc": "2026-12-23",
-    "note": "Defines a machine as oblivious when the sequence of memory locations it accesses is the same for any two inputs with the same running time, and shows that any RAM program can be simulated obliviously with polylogarithmic slowdown; the Oblivious rewrite meets that definition at page level for its one program, while ZeroTrace builds general oblivious memory on SGX."
+    "note": "Defines a machine as oblivious when the sequence of memory locations it accesses is equivalent for any two inputs with the same running time, and shows that any RAM program can be simulated obliviously with polylogarithmic slowdown; the Oblivious rewrite meets that definition at page level for its one program, while ZeroTrace builds general oblivious memory on SGX."
   },
   {
     "label": "Controlled-channel defence with transactions",

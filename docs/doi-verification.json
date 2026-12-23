@@ -16,7 +16,7 @@
       "pages": "640-656",
       "catalogId": "CL18476",
       "catalogNote": "Title matches Master Catalog row CL18476; first author Yuanzhong Xu (catalog: not recorded); OpenAlex year 2015 (catalog: 2015).",
-      "abstractNote": "OpenAlex has no abstract for this record; the notes are the sentences the exhibits have shown since the lab was built from the paper (sections II-A, III, III-A and VII, Figures 1 and 2), unchanged.",
+      "abstractNote": "The OpenAlex abstract introduces controlled-channel attacks, in which an untrusted operating system extracts sensitive information from protected applications, demonstrated on Haven and InkTag; the section-level details in the notes are not in the abstract: the notes are the sentences the exhibits have shown since the lab was built from the paper (sections II-A, III, III-A and VII, Figures 1 and 2), unchanged.",
       "citation": "Yuanzhong Xu, Weidong Cui and Marcus Peinado, “Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems,” 2015 IEEE Symposium on Security and Privacy, 2015, pp. 640–656.",
       "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2015.45",
       "checkedUtc": "2026-12-23"
@@ -57,7 +57,7 @@
       "pages": "2421-2434",
       "catalogId": "CL12517",
       "catalogNote": "Title matches Master Catalog row CL12517; first author Wenhao Wang (catalog: Wenhao Wang); OpenAlex year 2017 (catalog: 2017).",
-      "abstractNote": "The note follows the OpenAlex abstract: a systematic analysis of SGX memory side channels with 8 attack vectors from the TLB to DRAM modules, EdDSA key recovery through a new page channel that avoids frequent AEXs, and 64-byte monitoring by combining cache and cross-enclave DRAM channels.",
+      "abstractNote": "The note follows the OpenAlex abstract: a systematic analysis of SGX memory side channels with 8 potential attack vectors from the TLB to DRAM modules, EdDSA key recovery through a new page channel that avoids frequent AEXs, and 64-byte monitoring by combining cache and cross-enclave DRAM channels.",
       "citation": "Wenhao Wang, Guoxing Chen, Xiaorui Pan, Yinqian Zhang, XiaoFeng Wang, Vincent Bindschaedler, Haixu Tang and Carl A. Gunter, “Leaky Cauldron on the Dark Land: Understanding Memory Side-Channel Hazards in SGX,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security (CCS 2017), 2017, pp. 2421–2434.",
       "metadataSource": "https://api.openalex.org/works/doi:10.1145/3133956.3134038",
       "checkedUtc": "2026-12-23"
@@ -96,7 +96,7 @@
       "pages": "431-473",
       "catalogId": "CL18631",
       "catalogNote": "Title matches Master Catalog row CL18631; first author Oded Goldreich (catalog: Oded Goldreich); OpenAlex year 1996 (catalog: 1996).",
-      "abstractNote": "The note follows the OpenAlex abstract: a machine is oblivious if its sequence of memory accesses is the same for any two inputs with the same running time, and an arbitrary RAM can be simulated by a probabilistic oblivious RAM with polylogarithmic slowdown.",
+      "abstractNote": "The note follows the OpenAlex abstract: a machine is oblivious if its sequence of memory accesses is equivalent for any two inputs with the same running time, and an arbitrary RAM can be simulated by a probabilistic oblivious RAM with polylogarithmic slowdown.",
       "citation": "Oded Goldreich and Rafail Ostrovsky, “Software Protection and Simulation on Oblivious RAMs,” Journal of the ACM 43(3), 1996, pp. 431–473.",
       "metadataSource": "https://api.openalex.org/works/doi:10.1145/233551.233553",
       "checkedUtc": "2026-12-23"
