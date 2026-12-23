@@ -45,10 +45,24 @@ function selectTab(key: PanelKey): void {
   ensureRendered(key);
 }
 
+/**
+ * A pointer click on a cell of the exhibit strip brings the top of the panel it opened
+ * to just under the sticky top bar. Keyboard activation (Enter or Space, a click with
+ * `detail` 0) and the arrow keys do not scroll, so the focused tab stays in view.
+ */
+function showPanelTop(key: PanelKey): void {
+  const bar = document.querySelector<HTMLElement>('.cl-topbar')?.offsetHeight ?? 0;
+  const top = panelEl(key).getBoundingClientRect().top + window.scrollY - bar - 12;
+  window.scrollTo({ top: Math.max(0, top) });
+}
+
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectTab(tab.dataset.panel as PanelKey));
+    tab.addEventListener('click', (e) => {
+      selectTab(tab.dataset.panel as PanelKey);
+      if (e.detail > 0) showPanelTop(tab.dataset.panel as PanelKey);
+    });
     // Roving-tabindex arrow-key navigation across the tablist (WAI-ARIA pattern).
     tab.addEventListener('keydown', (e) => {
       let next = -1;

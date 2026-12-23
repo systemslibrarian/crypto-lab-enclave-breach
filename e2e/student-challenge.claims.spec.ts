@@ -127,7 +127,9 @@ test('Challenge has the standard identity, order, Python entry point, redirects 
   expect(await page.locator('[data-challenge-part]').evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.challengePart))).toEqual(
     ['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit'],
   );
-  await expect(page.locator('.tab-btn').last()).toHaveText('Challenge');
+  // The strip shows each tab's number; the number is aria-hidden, so the tab is still named "Challenge".
+  await expect(page.locator('.tab-btn').last()).toHaveText('08 Challenge');
+  await expect(page.locator('.tab-btn').last()).toHaveAccessibleName('Challenge');
   expect(runtimeRequests).toEqual([]);
 
   for (const target of ['#challenge', '#attack-challenge', '#student-adversary']) {
