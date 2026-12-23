@@ -65,8 +65,9 @@ Write `def adversary(oracle) -> int:`.
   leading zeros: `"0"`, `"13"` and `"18446744073709551615"` are allowed;
   `13`, `"013"` and `"18446744073709551616"` are refused.
 - Return `0` or `1`. `True` and `False` count as `1` and `0`.
-- The oracle has the method `run` and nothing else. Your program never
-  receives the hidden bit, the base, the modulus or the result.
+- Your program runs in a separate Python process, as on the page. Its
+  oracle has the method `run` and nothing else. The hidden bit, the base, the
+  modulus and the result stay in the process of `run_game.py`.
 - A refused call, a second call, a wrong answer type or an error in your
   program ends the whole run, even if your program catches the error. This is
   the same rule as on the page, where it ends the batch.
@@ -77,7 +78,7 @@ Write `def adversary(oracle) -> int:`.
   `complement` are in scope as on the page, so `hex` here turns hexadecimal
   text into bytes; write `f"{page:#x}"` to show a page number in hexadecimal.
 
-The page also stops a game after 4 seconds; the kit has no time limit.
+As on the page, a game that takes longer than 4 seconds stops the run.
 
 ## Results
 
@@ -93,7 +94,8 @@ fewer it also prints each game. Predictions for the worked programs:
 
 ## What is in the kit
 
-- `run_game.py`: plays fresh games and counts the wins.
+- `run_game.py`: plays fresh games, runs your program in a separate Python
+  process, and counts the wins.
 - `labkit/game.py`: the game itself, with the same rules and messages as the
   page.
 - `oracle.py`: makes a fresh game.
@@ -103,7 +105,5 @@ fewer it also prints each game. Predictions for the worked programs:
   tests both check.
 - `tests/test_kit.py`: tests of the game, the oracle and `run_game.py`.
 
-The kit runs your program in the same Python process, so it cannot stop a
-program from reading the kit's own memory (for example through the call
-stack). Measure your attack on the page. The kit never writes hidden bits,
-bases, moduli or results to a file, a link or persistent storage.
+The kit never writes hidden bits, bases, moduli or results to a file, a link
+or persistent storage.

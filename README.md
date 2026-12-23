@@ -82,7 +82,7 @@ npm run test:mutations
   - E. Fail-closed: exponents 0 and 1 (no square or multiply; the loop page tells them apart; the oblivious run still 128 steps), a truncated trace (unknown tail; zero known bits if cut before the loop page), an exponent wider than 64 bits refused, the OS's direct read of every enclave page refused.
   - Invariant 1: the observation has exactly `program`, `width` and `faults`, and no exponent, result or branch label anywhere in it.
   - Xu et al.'s Figure 2: separate counter pages reveal both counts; a shared page reveals only the total.
-- **Native Python kit: 20 tests** — the independent trace model, shared browser/Python fixtures, exact positive programs, chance controls, freshness and the `secrets` source, one-call limits, range/type checks, sticky failures, scoring once, an oracle that offers `run` and nothing else, caught misuse, answers and arguments converted as on the page, async programs and the `run_game.py` command.
+- **Native Python kit: 22 tests** — the independent trace model, shared browser/Python fixtures, exact positive programs, chance controls, freshness and the `secrets` source, one-call limits, range/type checks, sticky failures, scoring once, an oracle that offers `run` and nothing else, a program process that holds no game object (searched with `gc`, the call stack and closures), caught misuse, answers and arguments converted as on the page, async programs, the 4-second limit and the `run_game.py` command.
 - **Claims suite (Playwright): 26 tests** — the 11 trace/recovery/login claims; the initially visible four-paper reading section; real Python execution and prediction checks; this game's quick reference, `True`/`False` answers and caught misuse; standard identity/order/deep links; result retirement and fresh reruns; timeout recovery; runtime-load, exception, wrong-type and oversize-share failures; source-only share import; and four Challenge accessibility states across both palettes and widths.
 - **Maintenance controls: 12 tests** on the workflow, pinning and provenance, run before every build.
 - **Mutation ledgers: 27 of 27 killed.** The original 11 cover the brief's four, both §4.1d bites, truncation, exponent 0, width, page granularity and accessibility. Sixteen Challenge mutations cover scoring, world selection, randomness and its crypto source, the oblivious and count adapters, the exponent limit and canonical form, one-call/sticky/pending rules, world-independent errors, the answer parser, scoring once and the game record. Every Challenge mutation changes the production entry hash, fails its named owning assertion, and restores the original hash. Evidence is in `mutations/observed.json` and `docs/evidence/student-challenge-mutations.json`.
@@ -138,7 +138,8 @@ system's full fault trace or fault count, and return a Python integer guess.
 
 Download `enclave-breach-python-kit.zip` from the panel for `oracle.py`,
 `run_game.py`, starters, worked solutions, shared fixtures and native tests.
-As on the page, `run_game.py` gives the program an oracle with `run` and
-nothing else, and the first broken rule ends the run.
+As on the page, `run_game.py` runs the program in a separate Python process
+with an oracle that offers `run` and nothing else, stops a game after 4
+seconds, and ends the run at the first broken rule.
 The contract, derivations and reading list are in
 [docs/attack-challenge.md](docs/attack-challenge.md).

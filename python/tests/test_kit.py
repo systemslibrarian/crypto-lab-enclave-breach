@@ -1,4 +1,3 @@
-import collections
 import io
 import json
 import random
@@ -26,9 +25,11 @@ from labkit.game import (  # noqa: E402
     fixture_result,
     os_view,
 )
-from solutions.fault_count import adversary as fault_count  # noqa: E402
-from solutions.multiply_page import adversary as multiply_page  # noqa: E402
-from solutions.same_weight_count import adversary as same_weight_count  # noqa: E402
+
+MULTIPLY_PAGE = (ROOT / "solutions" / "multiply_page.py").read_text(encoding="utf-8")
+FAULT_COUNT = (ROOT / "solutions" / "fault_count.py").read_text(encoding="utf-8")
+SAME_WEIGHT_COUNT = (ROOT / "solutions" / "same_weight_count.py").read_text(encoding="utf-8")
+STARTER = (ROOT / "starters" / "adversary.py").read_text(encoding="utf-8")
 
 
 class SeededBytes:
@@ -50,16 +51,15 @@ def scripted(bit_byte):
     return source
 
 
-def play(mode, program, seed):
-    """Play one game through the oracle that run_game.py gives a program."""
-    won, _bit, _guess = run_game.play(program, mode, TraceGame(mode, SeededBytes(seed)))
-    return won
+def wins(mode, source, seeds):
+    """Play one seeded game per seed through run_game.py's separate process and count the wins."""
+    with run_game.Runner(source) as runner:
+        return sum(runner.play(TraceGame(mode, SeededBytes(seed)))[0] for seed in seeds)
 
 
-def program(source):
-    namespace = {}
-    exec(source, namespace)
-    return namespace["adversary"]
+def play(source, bit_byte=1, mode="trace-leaky"):
+    """Play one game in a separate process, as run_game.py does: (won, hidden bit, guess)."""
+    return run_game.play(source, mode, TraceGame(mode, scripted(bit_byte)))
 
 
 class KitTests(unittest.TestCase):
@@ -116,16 +116,15 @@ class KitTests(unittest.TestCase):
         self.assertEqual(game._bit, 1)
 
     def test_worked_programs_match_exact_and_chance_predictions(self):
-        for trial in range(100):
-            self.assertTrue(play("trace-leaky", multiply_page, f"full/{trial}"))
-            self.assertTrue(play("count-leaky", fault_count, f"count/{trial}"))
-        for mode, adversary, label in (
-            ("count-leaky", same_weight_count, "same"),
-            ("trace-oblivious", multiply_page, "oblivious"),
+        self.assertEqual(wins("trace-leaky", MULTIPLY_PAGE, [f"full/{trial}" for trial in range(100)]), 100)
+        self.assertEqual(wins("count-leaky", FAULT_COUNT, [f"count/{trial}" for trial in range(100)]), 100)
+        for mode, source, label in (
+            ("count-leaky", SAME_WEIGHT_COUNT, "same"),
+            ("trace-oblivious", MULTIPLY_PAGE, "oblivious"),
         ):
-            wins = sum(play(mode, adversary, f"{label}/{trial}") for trial in range(500))
-            self.assertGreater(wins, 200)
-            self.assertLess(wins, 300)
+            won = wins(mode, source, [f"{label}/{trial}" for trial in range(500)])
+            self.assertGreater(won, 200)
+            self.assertLess(won, 300)
 
     def test_win_rule_is_guess_equals_hidden_bit_and_view_of_e_bit(self):
         for bit in (0, 1):
@@ -177,25 +176,72 @@ class KitTests(unittest.TestCase):
 
 class OracleTests(unittest.TestCase):
     def test_oracle_offers_run_and_nothing_else(self):
-        oracle, _errors, _pending = run_game.open_oracle(TraceGame("trace-leaky", scripted(1)))
-        self.assertEqual(dir(oracle), ["run"])
-        self.assertEqual(repr(oracle), "<oracle: run>")
-        for name in ("bit", "_bit", "finish", "mode", "_mode", "_used", "_failure", "_random_bytes", "game", "__dict__"):
-            with self.assertRaises(AttributeError, msg=name):
-                getattr(oracle, name)
-        with self.assertRaisesRegex(AttributeError, "read-only"):
-            oracle.mode = "trace-leaky"
+        probe = (
+            "def adversary(oracle):\n"
+            "    assert dir(oracle) == ['run'], dir(oracle)\n"
+            "    assert repr(oracle) == '<oracle: run>', repr(oracle)\n"
+            "    for name in ('bit', '_bit', 'finish', 'mode', '_mode', '_used', '_failure', '_random_bytes', 'game', '__dict__'):\n"
+            "        try:\n"
+            "            getattr(oracle, name)\n"
+            "        except AttributeError:\n"
+            "            pass\n"
+            "        else:\n"
+            "            raise RuntimeError('the oracle has ' + name)\n"
+            "    try:\n"
+            "        oracle.mode = 'trace-leaky'\n"
+            "    except AttributeError as error:\n"
+            "        assert 'read-only' in str(error), error\n"
+            "    else:\n"
+            "        raise RuntimeError('the oracle can be changed')\n"
+            "    return 1\n"
+        )
+        self.assertEqual(play(probe), (True, 1, 1))
+
+    def test_the_game_is_not_in_the_program_process(self):
+        # Look for the game itself (its class, or a dict with the game's field types), never for key names alone.
+        search = (
+            "import gc, sys\n"
+            "def is_game(value):\n"
+            "    if type(value).__name__ == 'TraceGame':\n"
+            "        return True\n"
+            "    return isinstance(value, dict) and isinstance(value.get('_bit'), int) and isinstance(value.get('_modulus'), int)\n"
+            "def reachable(function, depth=0):\n"
+            "    for cell in getattr(function, '__closure__', None) or ():\n"
+            "        value = cell.cell_contents\n"
+            "        if is_game(value) or (callable(value) and depth < 6 and reachable(value, depth + 1)):\n"
+            "            return True\n"
+            "    return False\n"
+            "def adversary(oracle):\n"
+            "    if any(is_game(value) for value in gc.get_objects()):\n"
+            "        raise RuntimeError('found the game with gc')\n"
+            "    frame = sys._getframe()\n"
+            "    while frame is not None:\n"
+            "        if any(is_game(value) for value in frame.f_locals.values()):\n"
+            "            raise RuntimeError('found the game on the call stack')\n"
+            "        frame = frame.f_back\n"
+            "    if reachable(type(oracle).run):\n"
+            "        raise RuntimeError('found the game in a closure')\n"
+            "    return 1\n"
+        )
+        self.assertEqual(play(search, mode="trace-oblivious"), (True, 1, 1))
+        # The same search finds a game that lives in the program's own process.
+        namespace = {"__name__": "search"}
+        exec(search, namespace)
+        game = TraceGame("trace-oblivious", scripted(1))
+        with self.assertRaisesRegex(RuntimeError, "found the game"):
+            namespace["adversary"](game)
+        self.assertIsNotNone(game)
 
     def test_reading_or_changing_the_game_is_an_error_not_a_win(self):
-        for source in (
-            "def adversary(oracle):\n    return oracle.bit\n",
-            "def adversary(oracle):\n    return oracle._bit\n",
-            "def adversary(oracle):\n    oracle.mode = 'trace-leaky'\n    return 0\n",
-            "def adversary(oracle):\n    oracle._used = False\n    return 0\n",
-            "def adversary(oracle):\n    return oracle.finish(0)\n",
+        for source, message in (
+            ("def adversary(oracle):\n    return oracle.bit\n", "The oracle has no method 'bit'. This game offers: run."),
+            ("def adversary(oracle):\n    return oracle._bit\n", "The oracle has no method '_bit'. This game offers: run."),
+            ("def adversary(oracle):\n    oracle.mode = 'trace-leaky'\n    return 0\n", "The oracle is read-only."),
+            ("def adversary(oracle):\n    oracle._used = False\n    return 0\n", "The oracle is read-only."),
+            ("def adversary(oracle):\n    return oracle.finish(0)\n", "The oracle has no method 'finish'. This game offers: run."),
         ):
-            with self.assertRaises(AttributeError, msg=source):
-                run_game.play(program(source), "trace-oblivious", TraceGame("trace-oblivious", scripted(1)))
+            with self.assertRaisesRegex(run_game.GameStopped, re.escape(message), msg=source):
+                play(source, mode="trace-oblivious")
 
     def test_caught_misuse_still_ends_the_game(self):
         caught = "def adversary(oracle):\n{before}    try:\n        {call}\n    except Exception:\n        pass\n    return 1\n"
@@ -207,70 +253,83 @@ class OracleTests(unittest.TestCase):
             ("", 'oracle.run({"e0": "2", "e1": "18446744073709551616"})', "below 2\\^64"),
             ("", 'oracle.run({"e0": 2, "e1": 3})', "decimal string"),
             ("", 'oracle.run({"e0": 2**60, "e1": "3"})', "too large"),
+            ("", 'oracle.run({"e0": "2", 3: "3"})', "plain strings"),
+            ("", 'oracle.run({"__bytes__": "00"})', "plain strings"),
+            ("", 'oracle.run({"e0": b"2", "e1": "3"})', "decimal string"),
             (first, 'oracle.run({"e0": "2", "e1": "3"})', ONCE_MESSAGE),
         )
         for before, call, message in cases:
             source = caught.format(before=before, call=call)
             game = TraceGame("trace-leaky", scripted(1))
             with self.assertRaisesRegex(GameError, message, msg=source):
-                run_game.play(program(source), "trace-leaky", game)
-            if message != "too large":  # refused before the game sees it, as on the page
+                run_game.play(source, "trace-leaky", game)
+            if message not in ("too large", "plain strings"):  # refused before the game sees it, as on the page
                 with self.assertRaises(GameError):
                     game.finish(1)
 
     def test_arguments_and_answers_travel_as_on_the_page(self):
-        class Text(str):
-            pass
-
-        class Weird(int):
-            def __eq__(self, other):
-                return True
-
-            __hash__ = int.__hash__
-
+        classes = (
+            "import collections\n"
+            "class Text(str):\n"
+            "    pass\n"
+            "class Weird(int):\n"
+            "    def __eq__(self, other):\n"
+            "        return True\n"
+            "    __hash__ = int.__hash__\n"
+        )
         accepted = (
             ("view = oracle.run({'e0': '2', 'e1': '3'})", "True", True),
             ("view = oracle.run({'e0': '2', 'e1': '3'})", "False", False),
             ("view = oracle.run(collections.OrderedDict(e0='2', e1='3'))", "1", True),
             ("view = oracle.run({'e0': Text('2'), 'e1': Text('3')})", "1", True),
         )
-        for call, answer, won in accepted:
-            source = f"def adversary(oracle):\n    {call}\n    return {answer}\n"
-            namespace = {"collections": collections, "Text": Text}
-            exec(source, namespace)
-            result = run_game.play(namespace["adversary"], "trace-leaky", TraceGame("trace-leaky", scripted(1)))
-            self.assertEqual(result[0], won, source)
-        result = run_game.play(lambda oracle: Weird(0), "trace-leaky", TraceGame("trace-leaky", scripted(1)))
-        self.assertEqual(result, (False, 1, 0))
-        for answer, message in ((2, run_game.BIT_MESSAGE), (-1, run_game.BIT_MESSAGE), (1.0, run_game.BIT_MESSAGE),
-                                ("1", run_game.BIT_MESSAGE), (None, "without returning anything")):
+        with run_game.Runner(classes) as runner:
+            for call, answer, won in accepted:
+                source = f"{classes}def adversary(oracle):\n    {call}\n    return {answer}\n"
+                self.assertEqual(runner.play(TraceGame("trace-leaky", scripted(1)), source)[0], won, source)
+            weird = f"{classes}def adversary(oracle):\n    return Weird(0)\n"
+            self.assertEqual(runner.play(TraceGame("trace-leaky", scripted(1)), weird), (False, 1, 0))
+        for answer, message in (("2", run_game.BIT_MESSAGE), ("-1", run_game.BIT_MESSAGE), ("1.0", run_game.BIT_MESSAGE),
+                                ("'1'", run_game.BIT_MESSAGE), ("None", "without returning anything")):
             with self.assertRaisesRegex(GameError, re.escape(message)):
-                run_game.play(lambda oracle, a=answer: a, "trace-leaky", TraceGame("trace-leaky", scripted(1)))
+                play(f"def adversary(oracle):\n    return {answer}\n")
         self.assertEqual(GUESS_MESSAGE, "Return exactly 0 (e0 ran) or 1 (e1 ran).")
 
     def test_the_returned_view_is_a_copy(self):
+        source = (
+            "def adversary(oracle):\n"
+            "    view = oracle.run({'e0': '2', 'e1': '3'})\n"
+            "    view['faults'].clear()\n"
+            "    return 1\n"
+        )
         game = TraceGame("trace-leaky", scripted(1))
-        oracle, _errors, _pending = run_game.open_oracle(game)
-        view = oracle.run({"e0": "2", "e1": "3"})
-        view["faults"].clear()
-        self.assertTrue(game.finish(1))
+        self.assertEqual(run_game.play(source, "trace-leaky", game), (True, 1, 1))
+        self.assertEqual(os_view("trace-leaky", 3)["faults"], [0x40F, 0x500, 0x410, 0x411, 0x410, 0x412, 0x40F])
 
     def test_async_programs_must_await(self):
         awaited = "async def adversary(oracle):\n    view = await oracle.run({'e0': '2', 'e1': '3'})\n    return 1 if 0x412 in view['faults'] else 0\n"
         forgotten = "async def adversary(oracle):\n    oracle.run({'e0': '2', 'e1': '3'})\n    return 1\n"
-        self.assertTrue(run_game.play(program(awaited), "trace-leaky", TraceGame("trace-leaky", scripted(1)))[0])
+        self.assertTrue(play(awaited)[0])
         with self.assertRaisesRegex(GameError, "Await every oracle.run call"):
-            run_game.play(program(forgotten), "trace-leaky", TraceGame("trace-leaky", scripted(1)))
+            play(forgotten)
 
     def test_exit_is_an_error(self):
         with self.assertRaisesRegex(GameError, "exit"):
-            run_game.play(program("def adversary(oracle):\n    raise SystemExit(0)\n"), "trace-leaky", TraceGame("trace-leaky", scripted(1)))
+            play("def adversary(oracle):\n    raise SystemExit(0)\n")
+        with self.assertRaisesRegex(GameError, "ended its Python process"):
+            play("import os\ndef adversary(oracle):\n    os._exit(0)\n")
+
+    def test_a_game_has_a_time_limit(self):
+        self.assertEqual(run_game.TIME_LIMIT, 4.0)
+        game = TraceGame("trace-leaky", scripted(1))
+        with self.assertRaisesRegex(GameError, "took longer than 0.5 seconds"):
+            # A program that ends after 3 seconds: without the limit it would win.
+            run_game.play("import time\ndef adversary(oracle):\n    time.sleep(3)\n    return 1\n", "trace-leaky", game, time_limit=0.5)
 
     def test_the_starter_is_a_guess(self):
-        start = run_game.load_program(ROOT / "starters" / "adversary.py")
-        wins = sum(run_game.play(start(), "trace-leaky", TraceGame("trace-leaky", SeededBytes(f"starter/{n}")))[0] for n in range(400))
-        self.assertGreater(wins, 150)
-        self.assertLess(wins, 250)
+        won = wins("trace-leaky", STARTER, [f"starter/{n}" for n in range(400)])
+        self.assertGreater(won, 150)
+        self.assertLess(won, 250)
 
     def test_run_game_command(self):
         def command(*arguments):
