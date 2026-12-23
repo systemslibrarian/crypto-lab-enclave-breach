@@ -1,0 +1,142 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex, and its title matches the Master Catalog row, as do its year and first author where the row records them. Rows CL18476 (Xu et al.) and CL14517 (Kocher) record no author, and CL14517 no year; OpenAlex gives Yuanzhong Xu, 2015 and Paul C. Kocher, 1996, as the citations say. Row CL4518 (ZeroTrace) gives 2017, the year of its ePrint version 2017/549; the DOI is the NDSS 2018 paper, which OpenAlex dates 2018. The one entry without a DOI (Costan and Devadas, IACR ePrint 2016/086, catalog EP2016-0086) links to its ePrint page. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.1109/sp.2015.45",
+      "title": "Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems",
+      "authors": [
+        "Yuanzhong Xu",
+        "Weidong Cui",
+        "Marcus Peinado"
+      ],
+      "year": 2015,
+      "openalexId": "W2150620897",
+      "venue": "IEEE Symposium on Security and Privacy (S&P)",
+      "pages": "640-656",
+      "catalogId": "CL18476",
+      "catalogNote": "Title matches Master Catalog row CL18476; first author Yuanzhong Xu (catalog: not recorded); OpenAlex year 2015 (catalog: 2015).",
+      "abstractNote": "OpenAlex has no abstract for this record; the notes are the sentences the exhibits have shown since the lab was built from the paper (sections II-A, III, III-A and VII, Figures 1 and 2), unchanged.",
+      "citation": "Yuanzhong Xu, Weidong Cui and Marcus Peinado, “Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems,” 2015 IEEE Symposium on Security and Privacy, 2015, pp. 640–656.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2015.45",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/3-540-68697-5_9",
+      "title": "Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems",
+      "authors": [
+        "Paul C. Kocher"
+      ],
+      "year": 1996,
+      "openalexId": "W1613874182",
+      "venue": "Lecture notes in computer science",
+      "pages": "104-113",
+      "catalogId": "CL14517",
+      "catalogNote": "Title matches Master Catalog row CL14517; first author Paul C. Kocher (catalog: not recorded); OpenAlex year 1996 (catalog: not recorded).",
+      "abstractNote": "OpenAlex has no abstract for this record, so the note says no more than the title (timing attacks on implementations of Diffie-Hellman, RSA and DSS); the link to this lab is the lab’s own modular exponentiation and its count-only Challenge game.",
+      "citation": "Paul C. Kocher, “Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 104–113.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-68697-5_9",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1145/3133956.3134038",
+      "title": "Leaky Cauldron on the Dark Land: Understanding Memory Side-Channel Hazards in SGX",
+      "authors": [
+        "Wenhao Wang",
+        "Guoxing Chen",
+        "Xiaorui Pan",
+        "Yinqian Zhang",
+        "Xiaofeng Wang",
+        "Vincent Bindschaedler",
+        "Haixu Tang",
+        "Carl A. Gunter"
+      ],
+      "year": 2017,
+      "openalexId": "W2616901112",
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "2421-2434",
+      "catalogId": "CL12517",
+      "catalogNote": "Title matches Master Catalog row CL12517; first author Wenhao Wang (catalog: Wenhao Wang); OpenAlex year 2017 (catalog: 2017).",
+      "abstractNote": "The note follows the OpenAlex abstract: a systematic analysis of SGX memory side channels with 8 attack vectors from the TLB to DRAM modules, EdDSA key recovery through a new page channel that avoids frequent AEXs, and 64-byte monitoring by combining cache and cross-enclave DRAM channels.",
+      "citation": "Wenhao Wang, Guoxing Chen, Xiaorui Pan, Yinqian Zhang, XiaoFeng Wang, Vincent Bindschaedler, Haixu Tang and Carl A. Gunter, “Leaky Cauldron on the Dark Land: Understanding Memory Side-Channel Hazards in SGX,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security (CCS 2017), 2017, pp. 2421–2434.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3133956.3134038",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1145/3196494.3196524",
+      "title": "Single Trace Attack Against RSA Key Generation in Intel SGX SSL",
+      "authors": [
+        "Samuel Weiser",
+        "Raphael Spreitzer",
+        "Lukas Bodner"
+      ],
+      "year": 2018,
+      "openalexId": "W2807459027",
+      "venue": "ACM Asia Conference on Computer and Communications Security (ASIA CCS)",
+      "pages": "575-586",
+      "catalogId": "CL12138",
+      "catalogNote": "Title matches Master Catalog row CL12138; first author Samuel Weiser (catalog: Samuel Weiser); OpenAlex year 2018 (catalog: 2018).",
+      "abstractNote": "The note follows the OpenAlex abstract: an untrusted OS mounts a controlled-channel attack through page access patterns on the binary Euclidean algorithm in Intel SGX SSL RSA key generation and recovers the key from a single execution.",
+      "citation": "Samuel Weiser, Raphael Spreitzer and Lukas Bodner, “Single Trace Attack Against RSA Key Generation in Intel SGX SSL,” Proceedings of the 2018 ACM Asia Conference on Computer and Communications Security (ASIA CCS 2018), 2018, pp. 575–586.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3196494.3196524",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1145/233551.233553",
+      "title": "Software protection and simulation on oblivious RAMs",
+      "authors": [
+        "Oded Goldreich",
+        "Rafail Ostrovsky"
+      ],
+      "year": 1996,
+      "openalexId": "W1988374166",
+      "venue": "Journal of the ACM",
+      "volume": "43",
+      "issue": "3",
+      "pages": "431-473",
+      "catalogId": "CL18631",
+      "catalogNote": "Title matches Master Catalog row CL18631; first author Oded Goldreich (catalog: Oded Goldreich); OpenAlex year 1996 (catalog: 1996).",
+      "abstractNote": "The note follows the OpenAlex abstract: a machine is oblivious if its sequence of memory accesses is the same for any two inputs with the same running time, and an arbitrary RAM can be simulated by a probabilistic oblivious RAM with polylogarithmic slowdown.",
+      "citation": "Oded Goldreich and Rafail Ostrovsky, “Software Protection and Simulation on Oblivious RAMs,” Journal of the ACM 43(3), 1996, pp. 431–473.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/233551.233553",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.14722/ndss.2017.23193",
+      "title": "T-SGX: Eradicating Controlled-Channel Attacks Against Enclave Programs",
+      "authors": [
+        "Ming-Wei Shih",
+        "Sangho Lee",
+        "Taesoo Kim",
+        "Marcus Peinado"
+      ],
+      "year": 2017,
+      "openalexId": "W2612997195",
+      "venue": "Network and Distributed System Security Symposium",
+      "catalogId": "CL14013",
+      "catalogNote": "Title matches Master Catalog row CL14013; first author Ming-Wei Shih (catalog: Ming-Wei Shih); OpenAlex year 2017 (catalog: 2017).",
+      "abstractNote": "Existing entry; its note is the sentence the Scope & sources panel has shown, unchanged.",
+      "citation": "Ming-Wei Shih, Sangho Lee, Taesoo Kim and Marcus Peinado, “T-SGX: Eradicating Controlled-Channel Attacks Against Enclave Programs,” Proceedings 2017 Network and Distributed System Security Symposium, 2017.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.14722/ndss.2017.23193",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.14722/ndss.2018.23239",
+      "title": "ZeroTrace : Oblivious Memory Primitives from Intel SGX",
+      "authors": [
+        "Sajin Sasy",
+        "S. Gorbunov",
+        "Christopher W. Fletcher"
+      ],
+      "year": 2018,
+      "openalexId": "W2793957616",
+      "venue": "Network and Distributed System Security Symposium",
+      "catalogId": "CL4518",
+      "catalogNote": "Title matches Master Catalog row CL4518; first author Sajin Sasy (catalog: Sajin Sasy); OpenAlex year 2018 (catalog: 2017).",
+      "abstractNote": "Existing entry; its notes are the sentences the Oblivious rewrite, Scope & sources and Challenge panels have shown, unchanged.",
+      "citation": "Sajin Sasy, Sergey Gorbunov and Christopher W. Fletcher, “ZeroTrace : Oblivious Memory Primitives from Intel SGX,” Proceedings 2018 Network and Distributed System Security Symposium, 2018.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.14722/ndss.2018.23239",
+      "checkedUtc": "2026-12-23"
+    }
+  ]
+}

@@ -31,7 +31,7 @@ What is real: BigInt modular exponentiation, checked against a reference by a di
 6. **Xu et al.'s own example** — counting logins by gender from data-page faults, with the counters on separate pages or on one.
 7. **Scope & sources.**
 8. **Challenge** — write `def adversary(oracle) -> int:` in Python and measure full-trace, count-only and oblivious games.
-9. **Further reading** — the four saved-library sources behind the exhibits, with verified identifiers and per-exhibit reading notes.
+9. **Further reading** — the research papers behind the lab, with verified identifiers; the four the exhibits cite keep their per-exhibit reading notes.
 
 ## When to Use It
 
@@ -67,12 +67,6 @@ npm run test:python  # native Python kit and shared fixtures
 npm run test:mutations
 ```
 
-## Related Demos
-
-- [Attestation Gate](https://systemslibrarian.github.io/crypto-lab-attestation-gate/) — proving what runs in an enclave.
-- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/) — oblivious memory for secret-dependent data access.
-- [Timing Oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/), [Power Trace](https://systemslibrarian.github.io/crypto-lab-power-trace/), [Cold Boot](https://systemslibrarian.github.io/crypto-lab-cold-boot/) — other side channels.
-
 ## Build & Verify
 
 - **Unit tests (Vitest): 40 tests in 4 files**, including:
@@ -83,7 +77,7 @@ npm run test:mutations
   - Invariant 1: the observation has exactly `program`, `width` and `faults`, and no exponent, result or branch label anywhere in it.
   - Xu et al.'s Figure 2: separate counter pages reveal both counts; a shared page reveals only the total.
 - **Native Python kit: 22 tests** — the independent trace model, shared browser/Python fixtures, exact positive programs, chance controls, freshness and the `secrets` source, one-call limits, range/type checks, sticky failures, scoring once, an oracle that offers `run` and nothing else, a program process that holds no game object (searched with `gc`, the call stack and closures), caught misuse, answers and arguments converted as on the page, async programs, the 4-second limit and the `run_game.py` command.
-- **Claims suite (Playwright): 26 tests** — the 11 trace/recovery/login claims; the initially visible four-paper reading section; real Python execution and prediction checks; this game's quick reference, `True`/`False` answers and caught misuse; standard identity/order/deep links; result retirement and fresh reruns; timeout recovery; runtime-load, exception, wrong-type and oversize-share failures; source-only share import; and four Challenge accessibility states across both palettes and widths.
+- **Claims suite (Playwright): 26 tests** — the 11 trace/recovery/login claims; the initially visible eight-entry reading section; real Python execution and prediction checks; this game's quick reference, `True`/`False` answers and caught misuse; standard identity/order/deep links; result retirement and fresh reruns; timeout recovery; runtime-load, exception, wrong-type and oversize-share failures; source-only share import; and four Challenge accessibility states across both palettes and widths.
 - **Maintenance controls: 12 tests** on the workflow, pinning and provenance, run before every build.
 - **Mutation ledgers: 27 of 27 killed.** The original 11 cover the brief's four, both §4.1d bites, truncation, exponent 0, width, page granularity and accessibility. Sixteen Challenge mutations cover scoring, world selection, randomness and its crypto source, the oblivious and count adapters, the exponent limit and canonical form, one-call/sticky/pending rules, world-independent errors, the answer parser, scoring once and the game record. Every Challenge mutation changes the production entry hash, fails its named owning assertion, and restores the original hash. Evidence is in `mutations/observed.json` and `docs/evidence/student-challenge-mutations.json`.
 - **Accessibility gate: 4 full-drive tests**, plus the Challenge state tests — axe-core WCAG 2.1 A/AA, arithmetic and non-text contrast, reflow at 380px, scroll-region and focus oracles over every driven state in dark and light audit palettes. Zero violations.
@@ -111,12 +105,34 @@ Every run is a few hundred BigInt operations; everything runs on the main thread
 
 Real SGX; cache attacks and transient execution (named, not built; a cache-line model is an extension point); constant-time code; attestation (see Attestation Gate); T-SGX and ZeroTrace (described, not modelled).
 
-## Primary Sources
+## Further Reading
 
-- **What an enclave hides, the enclave program, the OS view, recovery, oblivious rewrite, Xu et al.'s example, Challenge.** Yuanzhong Xu, Weidong Cui and Marcus Peinado, “Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems,” 2015 IEEE Symposium on Security and Privacy, 2015, pp. 640–656. [doi:10.1109/sp.2015.45](https://doi.org/10.1109/sp.2015.45) — Catalog `CL18476`; Crossref checked 2026-12-11.
-- **What an enclave hides, the OS view, scope and sources.** Victor Costan and Srinivas Devadas, “Intel SGX Explained,” Cryptology ePrint Archive, Report 2016/086, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/086) — Catalog `EP2016-0086`; stable ePrint identifier checked 2026-12-11.
-- **Scope and sources.** Ming-Wei Shih, Sangho Lee, Taesoo Kim and Marcus Peinado, “T-SGX: Eradicating Controlled-Channel Attacks Against Enclave Programs,” Proceedings 2017 Network and Distributed System Security Symposium, 2017. [doi:10.14722/ndss.2017.23193](https://doi.org/10.14722/ndss.2017.23193) — Catalog `CL14013`; Crossref checked 2026-12-11.
-- **Oblivious rewrite, scope and sources, Challenge.** Sajin Sasy, Sergey Gorbunov and Christopher W. Fletcher, “ZeroTrace : Oblivious Memory Primitives from Intel SGX,” Proceedings 2018 Network and Distributed System Security Symposium, 2018. [doi:10.14722/ndss.2018.23239](https://doi.org/10.14722/ndss.2018.23239) — Catalog `CL4518`; Crossref checked 2026-12-11.
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Origin of the controlled-channel attack.** Yuanzhong Xu, Weidong Cui and Marcus Peinado, “Controlled-Channel Attacks: Deterministic Side Channels for Untrusted Operating Systems,” 2015 IEEE Symposium on Security and Privacy, 2015, pp. 640–656. [doi:10.1109/sp.2015.45](https://doi.org/10.1109/sp.2015.45). What an enclave hides: Sections II-A and III separate memory isolation from access-pattern privacy in the controlled-channel threat model. The enclave program: Section III assumes the operating system knows the binary layout; the square-and-multiply layout here is the lab’s teaching construction, not one of the paper’s evaluated applications. The OS view: The observer learns page numbers rather than within-page offsets or memory contents. Recover the exponent: Section III-A shows how page sequences reveal private control flow; retaining only the derived square/multiply projection can discard information from the complete trace. Oblivious rewrite: Section VII motivates application-level access-pattern changes while warning that the guarantee belongs to the stated observer. Xu et al.’s example: Section III-A and Figure 2 motivate the login counters; the surrounding page sequence in a real program can reveal more than this isolated counter layout. Challenge: Section III-A, Figure 1: when two branches call functions on different code pages, the page fault shows which branch ran. Section VII: one defence is to rewrite the program so that its memory access pattern does not depend on sensitive data.
+- **Intel SGX architecture.** Victor Costan and Srinivas Devadas, “Intel SGX Explained,” Cryptology ePrint Archive, Report 2016/086, 2016. [IACR ePrint 2016/086](https://eprint.iacr.org/2016/086). What an enclave hides: Sections 6.6.4 and 6.6.7 supply architectural context while showing why this browser page model is not SGX hardware. The OS view: The memory-mapping discussion shows that a real processor’s retained instruction and data pages differ from this model’s one-last-page policy. Scope and sources: Use the report for SGX architecture, memory mapping and side-channel scope, not as evidence that this browser supplies an enclave.
+- **Timing attacks on modular exponentiation.** Paul C. Kocher, “Timing Attacks on Implementations of Diffie-Hellman, RSA, DSS, and Other Systems,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 104–113. [doi:10.1007/3-540-68697-5_9](https://doi.org/10.1007/3-540-68697-5_9). Timing attacks on implementations of Diffie-Hellman, RSA and DSS, whose secret-key operations are modular exponentiations like the one this lab’s enclave runs; here the secret exponent is read from page faults instead of running time, and the Challenge’s count-only game, which sees only how many faults occurred, is the closest thing on this page to a timing measurement.
+- **Memory side channels beyond page faults.** Wenhao Wang, Guoxing Chen, Xiaorui Pan, Yinqian Zhang, XiaoFeng Wang, Vincent Bindschaedler, Haixu Tang and Carl A. Gunter, “Leaky Cauldron on the Dark Land: Understanding Memory Side-Channel Hazards in SGX,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security (CCS 2017), 2017, pp. 2421–2434. [doi:10.1145/3133956.3134038](https://doi.org/10.1145/3133956.3134038). A systematic analysis of SGX memory side channels that finds eight attack vectors from the TLB to the DRAM modules, recovers an EdDSA secret key through a new page channel that avoids frequent enclave exits, and monitors enclave code at 64-byte granularity by combining cache and DRAM channels, so the page-fault trace in The OS view is only one of the ways an untrusted system can watch an enclave’s memory use.
+- **Controlled-channel attack on RSA key generation.** Samuel Weiser, Raphael Spreitzer and Lukas Bodner, “Single Trace Attack Against RSA Key Generation in Intel SGX SSL,” Proceedings of the 2018 ACM Asia Conference on Computer and Communications Security (ASIA CCS 2018), 2018, pp. 575–586. [doi:10.1145/3196494.3196524](https://doi.org/10.1145/3196494.3196524). An untrusted operating system watches the page access pattern of the binary Euclidean algorithm that checks RSA key parameters inside an Intel SGX SSL enclave and recovers the full private key from a single execution: the attack of Recover the exponent, secret-dependent branches read from the pages they touch, against real cryptographic library code.
+- **Origin of oblivious execution.** Oded Goldreich and Rafail Ostrovsky, “Software Protection and Simulation on Oblivious RAMs,” Journal of the ACM 43(3), 1996, pp. 431–473. [doi:10.1145/233551.233553](https://doi.org/10.1145/233551.233553). Defines a machine as oblivious when the sequence of memory locations it accesses is the same for any two inputs with the same running time, and shows that any RAM program can be simulated obliviously with polylogarithmic slowdown; the Oblivious rewrite meets that definition at page level for its one program, while ZeroTrace builds general oblivious memory on SGX.
+- **Controlled-channel defence with transactions.** Ming-Wei Shih, Sangho Lee, Taesoo Kim and Marcus Peinado, “T-SGX: Eradicating Controlled-Channel Attacks Against Enclave Programs,” Proceedings 2017 Network and Distributed System Security Symposium, 2017. [doi:10.14722/ndss.2017.23193](https://doi.org/10.14722/ndss.2017.23193). Scope and sources: Sections III, IV and VII describe a compiler and transaction-based mitigation for a stated page-fault attacker, not a universal no-side-channel theorem.
+- **Oblivious memory on SGX.** Sajin Sasy, Sergey Gorbunov and Christopher W. Fletcher, “ZeroTrace : Oblivious Memory Primitives from Intel SGX,” Proceedings 2018 Network and Distributed System Security Symposium, 2018. [doi:10.14722/ndss.2018.23239](https://doi.org/10.14722/ndss.2018.23239). Oblivious rewrite: Sections II-B, III-A and IV-D2 use a separately engineered oblivious-memory design, illustrating why page-oblivious BigInt code is not a general constant-time claim. Scope and sources: The threat model excludes denial of service and hardware power or electromagnetic attacks; ZeroTrace is a reading extension, not code used by this lab. Challenge: A library of oblivious memory primitives for Intel SGX, built from oblivious RAM. The oblivious rewrite here is much smaller: it hides only which pages are used, in this model.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Attestation Gate](https://systemslibrarian.github.io/crypto-lab-attestation-gate/)
+- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/)
+- [Timing Oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/)
+- [Power Trace](https://systemslibrarian.github.io/crypto-lab-power-trace/)
+- [Cold Boot](https://systemslibrarian.github.io/crypto-lab-cold-boot/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

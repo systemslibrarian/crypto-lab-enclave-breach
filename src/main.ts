@@ -6,7 +6,6 @@ import { renderRecoverPanel } from './ui/recoverPanel';
 import { renderObliviousPanel } from './ui/obliviousPanel';
 import { renderLoginPanel } from './ui/loginPanel';
 import { renderScopePanel } from './ui/scopePanel';
-import { readingSectionMarkup } from './reading';
 
 type PanelKey = 'intro' | 'program' | 'os' | 'recover' | 'oblivious' | 'login' | 'scope' | 'challenge';
 
@@ -68,11 +67,6 @@ function wireTabs(): void {
 
 wireTabs();
 selectTab('intro');
-
-const reading = document.getElementById('lecture-reading');
-if (!reading) throw new Error('Missing Further reading section.');
-const readingDocument = new DOMParser().parseFromString(`<body>${readingSectionMarkup()}</body>`, 'text/html');
-reading.replaceChildren(...Array.from(readingDocument.body.childNodes));
 
 const challengeHashes = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
 function activateChallengeHash(): void {
